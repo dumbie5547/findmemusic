@@ -160,6 +160,17 @@ async function syncPlaylists(userId: string, groupId: string, client: SpotifyCli
   }
 }
 
+/** One person's pass: plays, statuses, playlists, top artists, Hotlist suggestions. */
+export async function syncMember(userId: string, groupId: string, now = new Date()) {
+  const client = await clientFor(userId);
+  const plays = await pullPlays(userId, client);
+  await updateStatuses(userId, now);
+  await syncPlaylists(userId, groupId, client, now);
+  await refreshTopArtists(userId, client, now);
+  const suggestions = await suggestHotlist(userId, groupId, client, now);
+  return { plays, suggestions };
+}
+
 export interface SyncReport {
   users: number;
   plays: number;
@@ -179,12 +190,9 @@ export async function syncAll(now = new Date()): Promise<SyncReport> {
   }
   for (const m of members) {
     try {
-      const client = await clientFor(m.userId);
-      report.plays += await pullPlays(m.userId, client);
-      await updateStatuses(m.userId, now);
-      await syncPlaylists(m.userId, m.groupId, client, now);
-      await refreshTopArtists(m.userId, client, now);
-      report.suggestions += await suggestHotlist(m.userId, m.groupId, client, now);
+      const r = await syncMember(m.userId, m.groupId, now);
+      report.plays += r.plays;
+      report.suggestions += r.suggestions;
       report.users++;
     } catch (e) {
       if (e instanceof SpotifyError && e.quotaExceeded) {

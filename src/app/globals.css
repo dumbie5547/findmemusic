@@ -54,7 +54,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .demo-links { font-size: 0.8rem; padding-left: 1rem; }
 .demo-links code { word-break: break-all; user-select: all; }
 .tabs { display: flex; gap: 4px; margin: 8px 0 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
-.tabs a { padding: 8px 12px; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a { padding: 8px 5px; font-size: 0.9rem; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
 .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 button.small, .button.small { padding: 6px 12px; font-size: 0.9rem; }
@@ -73,3 +73,6 @@ input[type="number"] { font: inherit; padding: 10px; border-radius: 8px; border:
 .chip[aria-current="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 a.chip { text-decoration: none; }
 h3 { font-size: 1rem; margin: 14px 0 4px; }
+.welcome { border-color: var(--accent); }
+.welcome ol { margin: 6px 0; padding-left: 1.3rem; }
+code.invite { font-size: 0.8rem; word-break: break-all; background: var(--surface); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); }

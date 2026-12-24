@@ -110,10 +110,10 @@ export async function handleFakeSpotify(url: string, init: RequestInit = {}): Pr
     return json({ items: DEMO_ALBUMS.filter((a) => a.artistId === m![1]).map((a) => ({ id: a.id, name: a.name })) });
   }
   if (path === "/search") {
-    // Supports plain text and an artist:"Name" filter, like Spotify's search.
+    // Supports plain text, or an artist filter taking the rest of the query (artist:Miles Davis).
     let q = (u.searchParams.get("q") ?? "").toLowerCase();
-    const artistFilter = /artist:"([^"]+)"/.exec(q)?.[1];
-    q = q.replace(/artist:"[^"]+"/, "").trim();
+    const artistFilter = /artist:(.+)$/.exec(q)?.[1].replace(/"/g, "").trim();
+    q = q.replace(/artist:.+$/, "").trim();
     const byArtist = (name: string) => !artistFilter || name.toLowerCase() === artistFilter;
     const albums = DEMO_ALBUMS.filter((a) => byArtist(a.artistName) && `${a.name} ${a.artistName}`.toLowerCase().includes(q)).slice(0, 10);
     const tracks = [...DEMO_TRACKS.values()]

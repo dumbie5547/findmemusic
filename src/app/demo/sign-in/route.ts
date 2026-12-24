@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   await ensureDemoSeed();
   const params = new URL(req.url).searchParams;
   const redirect = params.get("redirect_uri") ?? "/api/auth/callback";
-  if (!redirect.startsWith("/")) return new Response("Demo sign-in only returns to this app", { status: 400 });
+  if (!redirect.startsWith("/") || redirect.startsWith("//") || redirect.includes("\\")) return new Response("Demo sign-in only returns to this app", { status: 400 });
   const state = params.get("state") ?? "";
   const links = DEMO_FRIENDS.map((f) => {
     const href = `${redirect}?${new URLSearchParams({ code: f.id, state })}`;

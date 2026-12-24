@@ -122,6 +122,24 @@ run("demo mode", () => {
     expect(row).toBeDefined();
   });
 
+  it("gives someone joining late the last fortnight's drops, and rejects bad invites", async () => {
+    const { eq } = await import("drizzle-orm");
+    const { db, schema } = await import("@/lib/db");
+    const { joinOrCreate } = await import("@/lib/groups");
+    const [group] = await db.select().from(schema.groups);
+    const [late, lost] = await db
+      .insert(schema.users)
+      .values([{ spotifyUserId: "late", displayName: "Late" }, { spotifyUserId: "lost", displayName: "Lost" }])
+      .returning();
+    expect(await joinOrCreate(lost.id, "not-a-code")).toBe("invalid_invite");
+    expect(await joinOrCreate(lost.id)).toBe("needs_invite");
+    expect(await joinOrCreate(late.id, group.inviteCode)).toBe("joined");
+    expect(await joinOrCreate(late.id, group.inviteCode)).toBe("member");
+    const got = await db.select().from(schema.recipients).where(eq(schema.recipients.userId, late.id));
+    const drops = await db.select().from(schema.recommendations).where(eq(schema.recommendations.groupId, group.id));
+    expect(got).toHaveLength(Math.min(drops.length, 10));
+  });
+
   it("keeps voice notes as a reason, playable only inside the group", async () => {
     const { db, schema } = await import("@/lib/db");
     const { createDrop } = await import("@/lib/drops");

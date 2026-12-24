@@ -35,7 +35,7 @@ export async function createFestival(input: { userId: string; groupId: string; n
   const id = await db.transaction(async (tx) => {
     const [f] = await tx
       .insert(schema.festivals)
-      .values({ groupId: input.groupId, name, startsOn: input.startsOn || null, place: input.place?.trim() || null, createdBy: input.userId })
+      .values({ groupId: input.groupId, name, startsOn: /^\d{4}-\d{2}-\d{2}$/.test(input.startsOn ?? "") ? input.startsOn! : null, place: input.place?.trim().slice(0, 100) || null, createdBy: input.userId })
       .returning({ id: schema.festivals.id });
     if (acts.length) await tx.insert(schema.festivalActs).values(acts.map((a, position) => ({ ...a, festivalId: f.id, position })));
     await tx.insert(schema.festivalMembers).values({ festivalId: f.id, userId: input.userId });
@@ -156,7 +156,7 @@ export async function makeFestivalPlaylist(userId: string, festivalId: string) {
   for (const name of order) {
     const act = acts.find((a) => a.name === name);
     if (!act?.spotifyArtistId) continue;
-    const { tracks } = await client.search(`artist:"${act.name}"`, "track");
+    const { tracks } = await client.search(`artist:${act.name}`, "track"); // documented form: no quotes
     (tracks?.items ?? [])
       .filter((t) => t.artists.some((x) => x.id === act.spotifyArtistId))
       .slice(0, TRACKS_PER_ACT)

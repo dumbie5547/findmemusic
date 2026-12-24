@@ -87,7 +87,7 @@ export async function suggestHotlist(userId: string, groupId: string, client: Sp
 export async function confirmPick(userId: string, pickId: string, reason: string | undefined, now = new Date()) {
   await db
     .update(schema.hotlistPicks)
-    .set({ confirmedAt: now, reason: reason?.trim() || null })
+    .set({ confirmedAt: now, reason: reason?.trim().slice(0, 280) || null })
     .where(and(eq(schema.hotlistPicks.id, pickId), eq(schema.hotlistPicks.userId, userId), isNull(schema.hotlistPicks.confirmedAt)));
 }
 

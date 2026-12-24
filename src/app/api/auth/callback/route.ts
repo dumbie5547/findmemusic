@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { db, schema } from "@/lib/db";
-import { joinOrCreate } from "@/lib/groups";
+import { groupFor, joinOrCreate } from "@/lib/groups";
+import { syncMember } from "@/lib/sync";
 import { exchangeCode } from "@/lib/spotify/auth";
 import { SpotifyClient } from "@/lib/spotify/client";
 import { saveTokens } from "@/lib/spotify/tokens";
@@ -27,12 +28,17 @@ export async function GET(req: NextRequest) {
     .returning({ id: schema.users.id });
 
   await saveTokens(user.id, tokens);
-  await joinOrCreate(user.id, session.inviteCode);
+  const joined = await joinOrCreate(user.id, session.inviteCode);
+  if (joined === "joined" || joined === "created") {
+    // Make their playlists now rather than at the next 30-minute sync. Sign-in shouldn't fail if Spotify is slow.
+    const group = await groupFor(user.id);
+    if (group) await syncMember(user.id, group.id).catch((e) => console.error("First sync failed", e));
+  }
 
   session.userId = user.id;
   session.pkceVerifier = undefined;
   session.oauthState = undefined;
   session.inviteCode = undefined;
   await session.save();
-  return redirectTo("/");
+  return redirectTo(joined === "invalid_invite" ? "/?invite=invalid" : joined === "joined" ? "/?welcome=1" : "/");
 }

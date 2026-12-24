@@ -20,6 +20,13 @@ To use real Spotify in a codespace instead, remove `DEMO_MODE=1` from `.env.loca
 `https://<codespace-name>-3000.app.github.dev/api/auth/callback`. Add that exact address as a
 redirect URI in the Spotify dashboard. It changes with each new codespace.
 
+## On phones
+
+Open the site and add it to the home screen (iPhone: Safari, Share, Add to Home Screen. Android:
+Chrome menu, Install app). Sessions last a year, so people rarely sign in again. On iPhone the
+home-screen app keeps its own cookies, separate from Safari, so sign in from the home-screen app
+itself. That sign-in hop out to Spotify and back still needs checking on a real iPhone.
+
 ## Set up
 
 1. **Spotify app.** In the [developer dashboard](https://developer.spotify.com/dashboard),

@@ -22,8 +22,12 @@ export async function createDrop(input: NewDrop): Promise<DropResult> {
   const shape = dropShape(refs.filter((r) => r !== null));
   if (!shape.ok) return shape;
 
-  const reason = input.reasonText?.trim();
-  if (!reason && input.categoryIds.length === 0 && !input.voice) {
+  const reason = input.reasonText?.trim().slice(0, 500);
+  const groupCategories = input.categoryIds.length
+    ? await db.select({ id: schema.categories.id }).from(schema.categories).where(eq(schema.categories.groupId, input.groupId))
+    : [];
+  const categoryIds = input.categoryIds.filter((id) => groupCategories.some((c) => c.id === id));
+  if (!reason && categoryIds.length === 0 && !input.voice) {
     return { ok: false, error: "Add a reason: a category, a line of text or a voice note." };
   }
 
@@ -64,10 +68,10 @@ export async function createDrop(input: NewDrop): Promise<DropResult> {
     await tx
       .insert(schema.recommendationItems)
       .values(itemIds.map((spotifyId, position) => ({ recommendationId: rec.id, spotifyId, position })));
-    if (input.categoryIds.length) {
+    if (categoryIds.length) {
       await tx
         .insert(schema.recommendationCategories)
-        .values(input.categoryIds.map((categoryId) => ({ recommendationId: rec.id, categoryId })));
+        .values(categoryIds.map((categoryId) => ({ recommendationId: rec.id, categoryId })));
     }
     // Everyone else in the group gets it in their To listen playlist (Crate default: whole group).
     const members = await tx

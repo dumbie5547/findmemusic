@@ -9,6 +9,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const note = await voiceNoteFor(userId, id);
   if (!note?.data) return new Response("Not found", { status: 404 });
   return new Response(new Uint8Array(note.data), {
-    headers: { "Content-Type": note.mimeType, "Content-Length": String(note.data.length), "Cache-Control": "private, max-age=86400" },
+    headers: { "Content-Type": note.mimeType, "Content-Length": String(note.data.length), "Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff" },
   });
 }
