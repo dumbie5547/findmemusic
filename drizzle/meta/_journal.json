@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798037583467,
+      "tag": "0000_lonely_lifeguard",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798087949571,
+      "tag": "0001_hotlist_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798088080775,
+      "tag": "0002_voice_note_audio",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798088473336,
+      "tag": "0003_sunday_mix",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798088599212,
+      "tag": "0004_festivals",
+      "breakpoints": true
+    }
+  ]
+}
