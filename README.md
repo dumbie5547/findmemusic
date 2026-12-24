@@ -4,6 +4,22 @@ Share music with your mates, with a reason. Drops land in everyone's own Spotify
 "Crate: To listen" playlist that keeps itself up to date: new drops are added, and songs drop
 off once you've played them. A shared "Crate: Hotlist" playlist sits next to it.
 
+## Try it in GitHub Codespaces (demo mode)
+
+Open the repo in a codespace: **Code → Codespaces → Create codespace on this branch**, or
+<https://codespaces.new/dumbie5547/findmemusic>. Setup takes a few minutes the first time; the app
+then starts by itself and opens in a browser tab (or open the **Ports** tab and click port 3000).
+
+Demo mode simulates Spotify, so no Spotify app, Supabase or Vercel is needed. Click **Try the
+demo**, pick one of four demo friends, and use the dashed demo box to "play" your To listen
+playlist or run the sync. Sign out to switch friend. Stop the codespace when you're done: the free
+plan gives 60 hours a month on the default 2-core machine.
+
+To use real Spotify in a codespace instead, remove `DEMO_MODE=1` from `.env.local`, fill in
+`SPOTIFY_CLIENT_ID`, and set `SPOTIFY_REDIRECT_URI` to
+`https://<codespace-name>-3000.app.github.dev/api/auth/callback`. Add that exact address as a
+redirect URI in the Spotify dashboard. It changes with each new codespace.
+
 ## Set up
 
 1. **Spotify app.** In the [developer dashboard](https://developer.spotify.com/dashboard),
@@ -14,8 +30,9 @@ off once you've played them. A shared "Crate: Hotlist" playlist sits next to it.
 2. **Database.** Create a Supabase project and copy its Postgres connection string
    (transaction pooler) into `DATABASE_URL`. Run `npm run db:migrate`.
 3. **Env.** Copy `.env.example` to `.env.local` and fill it in. Use the same values in Vercel.
-4. **Sync schedule.** Add GitHub repository secrets `CRATE_URL` and `CRON_SECRET`. The Sync
-   workflow then runs every 30 minutes.
+4. **Sync schedule.** `vercel.json` has a Vercel schedule that calls `/api/cron/sync` every 30
+   minutes (Vercel Schedules, in beta, allow every 15 minutes on the free plan). Set
+   `CRON_SECRET` in Vercel: it sends it as a bearer token, and the route rejects anything else.
 5. **Invite friends.** The first person to sign in creates the group. Share the invite link
    shown on the home page.
 
@@ -23,6 +40,7 @@ off once you've played them. A shared "Crate: Hotlist" playlist sits next to it.
 
 ```bash
 npm install
+npm run demo     # demo mode with simulated Spotify, no accounts needed
 npm run dev      # http://127.0.0.1:3000 (use 127.0.0.1, not localhost, to match Spotify's redirect rules)
 npm test
 ```

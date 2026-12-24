@@ -5,6 +5,8 @@ import { feedFor } from "@/lib/feed";
 import { groupFor } from "@/lib/groups";
 import { getSession } from "@/lib/session";
 import { spotifyUrl } from "@/lib/spotify/links";
+import { demoMode } from "@/lib/spotify/transport";
+import { DemoPanel } from "./DemoPanel";
 import { DropForm } from "./DropForm";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +22,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         <p>Share music with your mates, with a reason. Whatever they drop lands in your Spotify, and you listen when you like.</p>
         <p>
           <a className="button" href="/api/auth/login">
-            Sign in with Spotify
+            {demoMode() ? "Try the demo" : "Sign in with Spotify"}
           </a>
         </p>
+        {demoMode() && <p className="muted">Demo mode: Spotify is simulated, and you pick one of four demo friends.</p>}
         {error && <p className="error">Sign-in didn&apos;t work ({error}). Try again.</p>}
       </main>
     );
@@ -61,6 +64,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         playlist in Spotify.
       </p>
 
+      {demoMode() && <DemoPanel userId={userId} />}
+
       <DropForm categories={categories} />
 
       <h2>In the Crate</h2>
@@ -76,7 +81,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
               <div className="size">{DROP_SIZE_LABEL[d.size]}</div>
               <strong>
                 {first ? (
-                  <a href={spotifyUrl({ kind: first.kind, id: first.spotifyId })} target="_blank" rel="noreferrer">
+                  <a href={demoMode() ? undefined : spotifyUrl({ kind: first.kind, id: first.spotifyId })} target="_blank" rel="noreferrer">
                     {title}
                   </a>
                 ) : (

@@ -3,7 +3,7 @@
  * (as of the February 2026 changes) are used: no batch "get several", no /users/{id},
  * no recommendations. See the plan doc's Spotify section.
  */
-const API = "https://api.spotify.com/v1";
+import { SPOTIFY_API as API, spotifyFetch } from "./transport";
 
 export class SpotifyError extends Error {
   constructor(
@@ -23,7 +23,7 @@ export class SpotifyClient {
   constructor(private accessToken: string) {}
 
   private async call<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(`${API}${path}`, {
+    const res = await spotifyFetch(`${API}${path}`, {
       ...init,
       headers: { Authorization: `Bearer ${this.accessToken}`, "Content-Type": "application/json", ...init.headers },
     });

@@ -1,7 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { redirectTo } from "@/lib/redirect";
 import { getSession } from "@/lib/session";
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   (await getSession()).destroy();
-  return NextResponse.redirect(new URL("/", req.nextUrl), 303);
+  return redirectTo("/");
 }

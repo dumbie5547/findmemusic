@@ -7,7 +7,7 @@ Successor to the group's "album a day" Google Sheets. Planning doc: the Music pr
 ## Stack
 
 Next.js 15 (App Router, server actions) · TypeScript · Postgres via Drizzle · Spotify Web API
-(Authorization Code with PKCE) · iron-session cookies · Vitest · Vercel hosting · GitHub Actions
+(Authorization Code with PKCE) · iron-session cookies · Vitest · Vercel hosting (Schedules for the sync) · GitHub Actions
 for the 30-minute sync schedule.
 
 ## Layout
@@ -54,3 +54,9 @@ TEST_DATABASE_URL=postgres://crate:crate@localhost:5432/crate npm test
 
 Spotify itself is mocked in tests. Sign-in and real playlist writes can only be checked against a
 real Spotify account on a deployed preview; say so rather than implying it was verified.
+
+## Demo mode
+
+`DEMO_MODE=1` routes every Spotify call through `src/lib/spotify/transport.ts` to an in-process
+fake (`src/lib/demo/`). It must never be set in production. The Codespaces setup in
+`.devcontainer/` turns it on by default.

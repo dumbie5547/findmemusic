@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
 import { authorizeUrl, config, newVerifier } from "@/lib/spotify/auth";
+import { redirectTo } from "@/lib/redirect";
 import { getSession } from "@/lib/session";
 
 export async function GET() {
@@ -9,7 +9,5 @@ export async function GET() {
   session.oauthState = randomBytes(16).toString("base64url");
   await session.save();
   const { clientId, redirectUri } = config();
-  return NextResponse.redirect(
-    authorizeUrl({ clientId, redirectUri, verifier: session.pkceVerifier, state: session.oauthState }),
-  );
+  return redirectTo(authorizeUrl({ clientId, redirectUri, verifier: session.pkceVerifier, state: session.oauthState }));
 }

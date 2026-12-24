@@ -1,0 +1,70 @@
+/**
+ * Fills an empty demo database: four friends in one group, a few drops with reasons, and one
+ * friend who has already played something, so the first look shows the whole loop.
+ */
+import { eq, inArray } from "drizzle-orm";
+import { db, schema } from "../db";
+import { createDrop } from "../drops";
+import { groupFor, joinOrCreate } from "../groups";
+import { saveTokens } from "../spotify/tokens";
+import { syncAll } from "../sync";
+import { DEMO_ALBUMS, DEMO_FRIENDS } from "./catalogue";
+import { fakePlay, resetFakeSpotify } from "./fakeSpotify";
+
+const albumLink = (i: number) => `https://open.spotify.com/album/${DEMO_ALBUMS[i].id}`;
+const trackLink = (albumIndex: number, trackIndex: number) =>
+  `https://open.spotify.com/track/${DEMO_ALBUMS[albumIndex].trackIds[trackIndex]}`;
+
+const SAMPLE_DROPS: { from: number; links: string[]; reason: string; categories: string[] }[] = [
+  { from: 1, links: [albumLink(0)], reason: "Best thing I heard this year. Put it on with headphones.", categories: ["New Release"] },
+  { from: 2, links: [trackLink(1, 1)], reason: "Two minutes, just try it.", categories: ["Liked a Song", "Glasto Lineup"] },
+  { from: 3, links: [trackLink(3, 0), trackLink(3, 3)], reason: "Start with these two before the whole album.", categories: ["Artist Back Catalog"] },
+  { from: 0, links: [trackLink(5, 2)], reason: "Reminded me of that summer.", categories: ["Everyone Should Hear Once"] },
+];
+
+let seeding: Promise<void> | null = null;
+
+export function ensureDemoSeed(): Promise<void> {
+  seeding ??= seed().finally(() => (seeding = null));
+  return seeding;
+}
+
+async function seed() {
+  const ids = DEMO_FRIENDS.map((f) => f.id);
+  const existing = await db.select().from(schema.users).where(inArray(schema.users.spotifyUserId, ids));
+  if (existing.length === ids.length) return;
+
+  resetFakeSpotify();
+  const users = [];
+  for (const f of DEMO_FRIENDS) {
+    const profile = { spotifyUserId: f.id, displayName: f.name };
+    const [u] = await db
+      .insert(schema.users)
+      .values(profile)
+      .onConflictDoUpdate({ target: schema.users.spotifyUserId, set: profile })
+      .returning();
+    await saveTokens(u.id, { access_token: `access-${f.id}`, refresh_token: `refresh-${f.id}`, expires_in: 3600, scope: "demo" });
+    users.push(u);
+  }
+
+  await joinOrCreate(users[0].id);
+  const group = await groupFor(users[0].id);
+  if (!group) throw new Error("Demo group was not created. Is another group already in this database?");
+  for (const u of users.slice(1)) await joinOrCreate(u.id, group.inviteCode);
+
+  const categories = await db.select().from(schema.categories).where(eq(schema.categories.groupId, group.id));
+  for (const d of SAMPLE_DROPS) {
+    const res = await createDrop({
+      userId: users[d.from].id,
+      groupId: group.id,
+      links: d.links,
+      reasonText: d.reason,
+      categoryIds: categories.filter((c) => d.categories.includes(c.name)).map((c) => c.id),
+    });
+    if (!res.ok) throw new Error(`Demo drop failed: ${res.error}`);
+  }
+
+  // Robin has already played Jo's song, so one drop shows "Listened" straight away.
+  fakePlay(DEMO_FRIENDS[1].id, [DEMO_ALBUMS[1].trackIds[1]], Date.now() + 1000);
+  await syncAll(new Date(Date.now() + 2000));
+}

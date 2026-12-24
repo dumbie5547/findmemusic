@@ -48,3 +48,8 @@ textarea { min-height: 64px; }
 label { display: block; font-weight: 600; margin: 10px 0 4px; }
 .error { color: var(--error); }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.demo { border-style: dashed; }
+.demo h3 { font-size: 1rem; margin: 10px 0 4px; }
+.demo ol { margin: 4px 0; padding-left: 1.4rem; }
+.demo-links { font-size: 0.8rem; padding-left: 1rem; }
+.demo-links code { word-break: break-all; user-select: all; }

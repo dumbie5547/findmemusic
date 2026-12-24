@@ -9,11 +9,12 @@ export const SCOPES = [
   "playlist-modify-public",
 ].join(" ");
 
-const ACCOUNTS = "https://accounts.spotify.com";
+import { SPOTIFY_ACCOUNTS as ACCOUNTS, demoMode, spotifyFetch } from "./transport";
 
 export function config() {
-  const clientId = process.env.SPOTIFY_CLIENT_ID;
-  const redirectUri = process.env.SPOTIFY_REDIRECT_URI;
+  // Demo mode signs in against the simulated Spotify, so no real app is needed.
+  const clientId = process.env.SPOTIFY_CLIENT_ID || (demoMode() ? "demo" : undefined);
+  const redirectUri = process.env.SPOTIFY_REDIRECT_URI || (demoMode() ? "/api/auth/callback" : undefined);
   if (!clientId || !redirectUri) throw new Error("SPOTIFY_CLIENT_ID and SPOTIFY_REDIRECT_URI must be set");
   return { clientId, redirectUri };
 }
@@ -36,7 +37,7 @@ export function authorizeUrl(opts: { clientId: string; redirectUri: string; veri
     scope: SCOPES,
     state: opts.state,
   });
-  return `${ACCOUNTS}/authorize?${params}`;
+  return `${demoMode() ? "/demo/sign-in" : `${ACCOUNTS}/authorize`}?${params}`;
 }
 
 export interface TokenResponse {
@@ -47,7 +48,7 @@ export interface TokenResponse {
 }
 
 async function tokenRequest(body: Record<string, string>): Promise<TokenResponse> {
-  const res = await fetch(`${ACCOUNTS}/api/token`, {
+  const res = await spotifyFetch(`${ACCOUNTS}/api/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(body),
