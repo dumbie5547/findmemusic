@@ -8,6 +8,7 @@ export async function feedFor(groupId: string, limit = 50) {
       id: schema.recommendations.id,
       kind: schema.recommendations.kind,
       reasonText: schema.recommendations.reasonText,
+      voiceNoteId: schema.recommendations.voiceNoteId,
       totalDurationMs: schema.recommendations.totalDurationMs,
       createdAt: schema.recommendations.createdAt,
       from: schema.users.displayName,

@@ -7,7 +7,10 @@ const codespaceHost = process.env.CODESPACE_NAME
   : undefined;
 
 const nextConfig: NextConfig = {
-  experimental: codespaceHost ? { serverActions: { allowedOrigins: [codespaceHost] } } : {},
+  experimental: {
+    // Voice notes (up to 1 MB) are sent through server actions, whose default limit is 1 MB.
+    serverActions: { bodySizeLimit: "2mb", ...(codespaceHost ? { allowedOrigins: [codespaceHost] } : {}) },
+  },
 };
 
 export default nextConfig;

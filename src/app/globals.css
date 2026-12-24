@@ -60,3 +60,6 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 button.small, .button.small { padding: 6px 12px; font-size: 0.9rem; }
 .track { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; }
 .track img { width: 48px; height: 48px; border-radius: 6px; }
+.voice { margin: 8px 0; }
+audio { max-width: 100%; height: 36px; }
+.voice-note { display: block; margin: 4px 0; }

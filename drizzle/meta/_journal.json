@@ -15,6 +15,13 @@
       "when": 1798087949571,
       "tag": "0001_hotlist_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798088080775,
+      "tag": "0002_voice_note_audio",
+      "breakpoints": true
     }
   ]
 }

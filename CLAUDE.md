@@ -18,6 +18,7 @@ schedule (`vercel.json`) running the 30-minute sync · GitHub Actions for CI.
 | `src/lib/spotify/` | Link parsing, PKCE auth, API client, token storage and refresh. |
 | `src/lib/db/` | Drizzle schema, client, seed categories. Migrations in `drizzle/`. |
 | `src/lib/sync.ts` | The scheduled pass: pull plays, update statuses, sync playlists. |
+| `src/lib/voice.ts` | Voice notes: audio kept in Postgres (`voice_notes.data`) for now, served only within the group. |
 | `src/lib/hotlist.ts` | Hotlist suggestions from new plays, tap to share. Rule in `domain/hotlist.ts`. |
 | `src/app/` | Pages, server actions, API routes. |
 
@@ -27,7 +28,7 @@ These are product decisions, not implementation details. Changing one is Sasha's
 
 - **No daily quota, no streaks, no overdue counters.** The old sheets died from a daily album.
   Unplayed drops move quietly to Later after 4 weeks.
-- **A drop needs a reason** (a category or a line of text, voice notes later).
+- **A drop needs a reason**: a category, a line of text, or a voice note (up to a minute).
 - **A drop is one album, or 1 to 5 songs sharing an artist.** Songs count as much as albums.
 - **"Listened" comes from Spotify plays**: every song in a bundle, or half an album's tracks.
   Manual tick is a fallback, never the main path.

@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -86,12 +87,21 @@ export const categories = pgTable("categories", {
   isFestival: boolean("is_festival").notNull().default(false),
 });
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * Short voice notes (up to a minute). The audio is kept in Postgres for now (`data`): a minute is
+ * well under 1 MB, so the free database holds hundreds. `storagePath` is for moving them to file
+ * storage later; it is "db" while the audio lives here.
+ */
 export const voiceNotes = pgTable("voice_notes", {
   id: uuid("id").primaryKey().defaultRandom(),
   ownerId: uuid("owner_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   storagePath: text("storage_path").notNull(),
+  mimeType: text("mime_type").notNull().default("audio/webm"),
+  data: bytea("data"),
   durationSeconds: integer("duration_seconds").notNull(),
   createdAt: createdAt(),
 });

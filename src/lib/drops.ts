@@ -11,6 +11,7 @@ export interface NewDrop {
   links: string[];
   reasonText?: string;
   categoryIds: string[];
+  voice?: { data: Buffer; mimeType: string; seconds: number };
 }
 
 export type DropResult = { ok: true; id: string } | { ok: false; error: string };
@@ -22,8 +23,8 @@ export async function createDrop(input: NewDrop): Promise<DropResult> {
   if (!shape.ok) return shape;
 
   const reason = input.reasonText?.trim();
-  if (!reason && input.categoryIds.length === 0) {
-    return { ok: false, error: "Add a reason: a category or a line of text." };
+  if (!reason && input.categoryIds.length === 0 && !input.voice) {
+    return { ok: false, error: "Add a reason: a category, a line of text or a voice note." };
   }
 
   const client = await clientFor(input.userId);
@@ -41,6 +42,14 @@ export async function createDrop(input: NewDrop): Promise<DropResult> {
   }
 
   return db.transaction(async (tx) => {
+    let voiceNoteId: string | undefined;
+    if (input.voice) {
+      const [note] = await tx
+        .insert(schema.voiceNotes)
+        .values({ ownerId: input.userId, storagePath: "db", mimeType: input.voice.mimeType, data: input.voice.data, durationSeconds: input.voice.seconds })
+        .returning({ id: schema.voiceNotes.id });
+      voiceNoteId = note.id;
+    }
     const [rec] = await tx
       .insert(schema.recommendations)
       .values({
@@ -48,6 +57,7 @@ export async function createDrop(input: NewDrop): Promise<DropResult> {
         fromUserId: input.userId,
         kind: shape.kind,
         reasonText: reason || null,
+        voiceNoteId,
         totalDurationMs: total,
       })
       .returning({ id: schema.recommendations.id });

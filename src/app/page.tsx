@@ -91,6 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                 ))}
               </div>
               {d.reasonText && <p style={{ margin: "4px 0" }}>&ldquo;{d.reasonText}&rdquo;</p>}
+              {d.voiceNoteId && <audio className="voice-note" controls preload="none" src={`/api/voice/${d.voiceNoteId}`} />}
               <div className="muted">
                 From {d.from}
                 {d.listened.length > 0 && <> · Listened: {d.listened.join(", ")}</>}

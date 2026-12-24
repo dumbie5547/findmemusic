@@ -73,4 +73,32 @@ run("demo mode", () => {
     const [row] = await db.select().from(schema.playlists).where(eq(schema.playlists.userId, kit.id));
     expect(row).toBeDefined();
   });
+
+  it("keeps voice notes as a reason, playable only inside the group", async () => {
+    const { db, schema } = await import("@/lib/db");
+    const { createDrop } = await import("@/lib/drops");
+    const { voiceNoteFor } = await import("@/lib/voice");
+    const { DEMO_ALBUMS } = await import("@/lib/demo/catalogue");
+    const users = await db.select().from(schema.users);
+    const [group] = await db.select().from(schema.groups);
+    const sasha = users.find((u) => u.spotifyUserId === "demo-sasha")!;
+    const jo = users.find((u) => u.spotifyUserId === "demo-jo")!;
+    const link = `https://open.spotify.com/track/${DEMO_ALBUMS[2].trackIds[0]}`;
+
+    const none = await createDrop({ userId: sasha.id, groupId: group.id, links: [link], categoryIds: [] });
+    expect(none.ok).toBe(false);
+    const res = await createDrop({
+      userId: sasha.id,
+      groupId: group.id,
+      links: [link],
+      categoryIds: [],
+      voice: { data: Buffer.from("fake-audio"), mimeType: "audio/webm", seconds: 4 },
+    });
+    expect(res.ok).toBe(true);
+    const [rec] = await db.select().from(schema.recommendations).where((await import("drizzle-orm")).eq(schema.recommendations.id, res.ok ? res.id : ""));
+    expect((await voiceNoteFor(jo.id, rec.voiceNoteId!))?.data?.toString()).toBe("fake-audio");
+
+    const [outsider] = await db.insert(schema.users).values({ spotifyUserId: "outsider", displayName: "Outsider" }).returning();
+    expect(await voiceNoteFor(outsider.id, rec.voiceNoteId!)).toBeNull();
+  });
 });

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { dropAction, type DropFormState } from "./actions";
+import { VoiceRecorder } from "./VoiceRecorder";
 
 export function DropForm({ categories }: { categories: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<DropFormState, FormData>(dropAction, {});
@@ -28,7 +29,8 @@ export function DropForm({ categories }: { categories: { id: string; name: strin
           </label>
         ))}
       </div>
-      <input type="text" name="reason" placeholder="A line on why (optional if you picked a category)" />
+      <input type="text" name="reason" placeholder="A line on why (or pick a category, or record a voice note)" />
+      <VoiceRecorder resetKey={state.okAt} />
       <p>
         <button type="submit" disabled={pending}>
           {pending ? "Dropping…" : "Drop it in the Crate"}
