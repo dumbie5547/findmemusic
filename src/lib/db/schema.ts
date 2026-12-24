@@ -242,8 +242,12 @@ export const hotlistPicks = pgTable("hotlist_picks", {
     .references(() => users.id, { onDelete: "cascade" }),
   trackId: text("track_id").notNull(),
   reason: text("reason"),
+  /** The track's main artist, so the same artist isn't suggested twice. */
+  artistId: text("artist_id"),
   /** Null while it is only a suggestion; set when the person taps yes. */
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  /** Set when the person says "not this one". */
+  dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
   suggestedAt: createdAt(),
   extra: jsonb("extra"),
 });

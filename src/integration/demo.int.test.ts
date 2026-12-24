@@ -50,6 +50,14 @@ run("demo mode", () => {
     expect(feed).toHaveLength(4);
     expect(feed.some((d) => d.listened.includes("Robin"))).toBe(true);
 
+    const { hotlistFor } = await import("@/lib/hotlist");
+    const sasha = users.find((u) => u.spotifyUserId === "demo-sasha")!;
+    const hot = await hotlistFor(group.id, sasha.id);
+    expect(hot.picks.map((p) => p.from)).toEqual(["Robin"]);
+    expect(hot.suggestions.map((p) => p.track?.artistNames[0])).toEqual(["The Last Dinner Party"]);
+    const hotlistPl = fakePlaylistsOf("demo-jo").find((p) => p.name === "Crate: Hotlist")!;
+    expect(hotlistPl.trackIds).toEqual([hot.picks[0].trackId]);
+
     const kit = users.find((u) => u.spotifyUserId === "demo-kit")!;
     const toListen = () => fakePlaylistsOf("demo-kit").find((p) => p.name === "Crate: To listen")!;
     expect(toListen().trackIds.length).toBeGreaterThan(0);

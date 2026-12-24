@@ -53,3 +53,10 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .demo ol { margin: 4px 0; padding-left: 1.4rem; }
 .demo-links { font-size: 0.8rem; padding-left: 1rem; }
 .demo-links code { word-break: break-all; user-select: all; }
+.tabs { display: flex; gap: 4px; margin: 8px 0 4px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 8px 12px; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button.small, .button.small { padding: 6px 12px; font-size: 0.9rem; }
+.track { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; }
+.track img { width: 48px; height: 48px; border-radius: 6px; }

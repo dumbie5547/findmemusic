@@ -7,6 +7,7 @@ import { getSession } from "@/lib/session";
 import { spotifyUrl } from "@/lib/spotify/links";
 import { demoMode } from "@/lib/spotify/transport";
 import { DemoPanel } from "./DemoPanel";
+import { AppHeader } from "./AppHeader";
 import { DropForm } from "./DropForm";
 
 export const dynamic = "force-dynamic";
@@ -51,14 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
   return (
     <main>
-      <header>
-        <h1>{group.name}</h1>
-        <form action="/api/auth/logout" method="post">
-          <button className="quiet" type="submit">
-            Sign out
-          </button>
-        </form>
-      </header>
+      <AppHeader title={group.name} current="/" />
       <p className="muted">
         Invite link: <code>/join/{group.inviteCode}</code>. Your picks from others are in the &quot;Crate: To listen&quot;
         playlist in Spotify.

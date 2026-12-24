@@ -6,6 +6,7 @@ import { eq, inArray } from "drizzle-orm";
 import { db, schema } from "../db";
 import { createDrop } from "../drops";
 import { groupFor, joinOrCreate } from "../groups";
+import { confirmPick } from "../hotlist";
 import { saveTokens } from "../spotify/tokens";
 import { syncAll } from "../sync";
 import { DEMO_ALBUMS, DEMO_FRIENDS } from "./catalogue";
@@ -66,5 +67,15 @@ async function seed() {
 
   // Robin has already played Jo's song, so one drop shows "Listened" straight away.
   fakePlay(DEMO_FRIENDS[1].id, [DEMO_ALBUMS[1].trackIds[1]], Date.now() + 1000);
+  // Robin and Sasha have each found a new artist this week, for the Hotlist.
+  const khruangbin = DEMO_ALBUMS[6].trackIds;
+  const lastDinnerParty = DEMO_ALBUMS[7].trackIds;
+  fakePlay(DEMO_FRIENDS[1].id, [khruangbin[0], khruangbin[1], khruangbin[0]], Date.now() + 1100);
+  fakePlay(DEMO_FRIENDS[0].id, [lastDinnerParty[0], lastDinnerParty[0], lastDinnerParty[2]], Date.now() + 1100);
   await syncAll(new Date(Date.now() + 2000));
+
+  // Robin shares theirs, so the Hotlist starts with one song; Sasha's stays a suggestion to try.
+  const [robinPick] = await db.select().from(schema.hotlistPicks).where(eq(schema.hotlistPicks.userId, users[1].id));
+  if (robinPick) await confirmPick(users[1].id, robinPick.id, "Perfect for a Sunday morning.");
+  await syncAll(new Date(Date.now() + 3000));
 }

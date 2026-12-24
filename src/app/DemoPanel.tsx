@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { DEMO_ALBUMS, DEMO_FRIENDS, DEMO_TRACKS } from "@/lib/demo/catalogue";
 import { fakePlaylistsOf } from "@/lib/demo/fakeSpotify";
-import { demoListenAction, demoSyncAction } from "./demoActions";
+import { demoListenAction, demoPlayNewAction, demoSyncAction } from "./demoActions";
 
 /** Shown only in demo mode: what "your Spotify" holds, links to paste, and buttons to move time on. */
 export async function DemoPanel({ userId }: { userId: string }) {
@@ -58,6 +58,44 @@ export async function DemoPanel({ userId }: { userId: string }) {
           ))}
         </ul>
       </details>
+    </section>
+  );
+}
+
+/** Demo box on the Hotlist page: your simulated Hotlist playlist, and a way to "find" new music. */
+export async function DemoHotlistPanel({ userId }: { userId: string }) {
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
+  const friend = DEMO_FRIENDS.find((f) => f.id === user?.spotifyUserId);
+  const [row] = await db
+    .select()
+    .from(schema.playlists)
+    .where(and(eq(schema.playlists.userId, userId), eq(schema.playlists.kind, "hotlist")));
+  const playlist = friend ? fakePlaylistsOf(friend.id).find((p) => p.id === row?.spotifyPlaylistId) : undefined;
+  const songs = (playlist?.trackIds ?? []).map((id) => DEMO_TRACKS.get(id)?.name ?? id);
+  return (
+    <section className="card demo">
+      <strong>Demo mode.</strong>
+      <h3>Your Spotify: &quot;Crate: Hotlist&quot;</h3>
+      {songs.length ? (
+        <ol>
+          {songs.map((s, i) => (
+            <li key={i}>{s}</li>
+          ))}
+        </ol>
+      ) : (
+        <p className="muted">Empty for now.</p>
+      )}
+      <div className="chips">
+        <form action={demoPlayNewAction}>
+          <button type="submit">Find something new and play it a few times</button>
+        </form>
+        <form action={demoSyncAction}>
+          <button className="quiet" type="submit">
+            Run the sync now
+          </button>
+        </form>
+      </div>
+      <p className="muted">After you share a find, the next sync adds it to everyone&apos;s Hotlist playlist.</p>
     </section>
   );
 }

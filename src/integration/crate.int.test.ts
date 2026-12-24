@@ -47,6 +47,7 @@ run("crate loop", () => {
       const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
       if (u.pathname === `/v1/albums/${album.id}`) return json(album);
       if (u.pathname === "/v1/me/player/recently-played") return json({ items: plays });
+      if (u.pathname.startsWith("/v1/me/top/")) return json({ items: [] });
       if (u.pathname === "/v1/me/playlists" && method === "POST") {
         const id = `PL${playlistItems.size}`;
         playlistItems.set(id, []);

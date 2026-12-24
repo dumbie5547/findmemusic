@@ -5,6 +5,7 @@ import { desiredHotlist, desiredToListen, diffPlaylist, isDueForLater } from "./
 import type { SpotifyClient } from "./spotify/client";
 import { SpotifyError } from "./spotify/client";
 import { clientFor } from "./spotify/tokens";
+import { refreshTopArtists, suggestHotlist } from "./hotlist";
 
 const PLAYLIST_NAMES = {
   to_listen: { name: "Crate: To listen", description: "Picks from the group you haven't played yet. Kept up to date by the Crate." },
@@ -150,6 +151,7 @@ async function syncPlaylists(userId: string, groupId: string, client: SpotifyCli
 export interface SyncReport {
   users: number;
   plays: number;
+  suggestions: number;
   failures: { userId: string; error: string }[];
   quotaExceeded: boolean;
 }
@@ -159,13 +161,15 @@ export async function syncAll(now = new Date()): Promise<SyncReport> {
   const members = await db
     .select({ userId: schema.groupMembers.userId, groupId: schema.groupMembers.groupId })
     .from(schema.groupMembers);
-  const report: SyncReport = { users: 0, plays: 0, failures: [], quotaExceeded: false };
+  const report: SyncReport = { users: 0, plays: 0, suggestions: 0, failures: [], quotaExceeded: false };
   for (const m of members) {
     try {
       const client = await clientFor(m.userId);
       report.plays += await pullPlays(m.userId, client);
       await updateStatuses(m.userId, now);
       await syncPlaylists(m.userId, m.groupId, client, now);
+      await refreshTopArtists(m.userId, client, now);
+      report.suggestions += await suggestHotlist(m.userId, m.groupId, client, now);
       report.users++;
     } catch (e) {
       if (e instanceof SpotifyError && e.quotaExceeded) {

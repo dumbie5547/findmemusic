@@ -7,8 +7,8 @@ Successor to the group's "album a day" Google Sheets. Planning doc: the Music pr
 ## Stack
 
 Next.js 15 (App Router, server actions) · TypeScript · Postgres via Drizzle · Spotify Web API
-(Authorization Code with PKCE) · iron-session cookies · Vitest · Vercel hosting (Schedules for the sync) · GitHub Actions
-for the 30-minute sync schedule.
+(Authorization Code with PKCE) · iron-session cookies · Vitest · Vercel hosting, with a Vercel
+schedule (`vercel.json`) running the 30-minute sync · GitHub Actions for CI.
 
 ## Layout
 
@@ -18,6 +18,7 @@ for the 30-minute sync schedule.
 | `src/lib/spotify/` | Link parsing, PKCE auth, API client, token storage and refresh. |
 | `src/lib/db/` | Drizzle schema, client, seed categories. Migrations in `drizzle/`. |
 | `src/lib/sync.ts` | The scheduled pass: pull plays, update statuses, sync playlists. |
+| `src/lib/hotlist.ts` | Hotlist suggestions from new plays, tap to share. Rule in `domain/hotlist.ts`. |
 | `src/app/` | Pages, server actions, API routes. |
 
 ## Invariants
