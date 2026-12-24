@@ -5,11 +5,12 @@
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "forwardPorts": [3000],
   "portsAttributes": {
-    "3000": { "label": "findmemusic", "onAutoForward": "openBrowser" },
+    "3000": { "label": "findmemusic", "onAutoForward": "notify" },
     "5432": { "label": "Postgres", "onAutoForward": "silent" }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postAttachCommand": "DATABASE_URL=postgres://crate:crate@localhost:5432/crate npm run db:migrate && npm run dev",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "postAttachCommand": "bash .devcontainer/start.sh",
   "customizations": {
     "codespaces": { "openFiles": ["README.md"] },
     "vscode": { "extensions": ["dbaeumer.vscode-eslint"] }

@@ -7,8 +7,11 @@ off once you've played them. A shared "Crate: Hotlist" playlist sits next to it.
 ## Try it in GitHub Codespaces (demo mode)
 
 Open the repo in a codespace: **Code → Codespaces → Create codespace on this branch**, or
-<https://codespaces.new/dumbie5547/findmemusic>. Setup takes a few minutes the first time; the app
-then starts by itself and opens in a browser tab (or open the **Ports** tab and click port 3000).
+<https://codespaces.new/dumbie5547/findmemusic>. Setup takes about five minutes the first time;
+the app then starts by itself whenever the codespace starts, even with no editor open. Open the
+**Ports** tab and click the address for port 3000. A 502 error means it's still starting: wait a
+minute and reload. If it still fails, the log is in `/tmp/findmemusic.log`, and
+`bash .devcontainer/start.sh` starts it again.
 
 Demo mode simulates Spotify, so no Spotify app, Supabase or Vercel is needed. Click **Try the
 demo**, pick one of four demo friends, and use the dashed demo box to "play" your To listen
