@@ -101,3 +101,11 @@ async function seed() {
   await buildWeeklyMix(group.id, new Date(Date.now() + 3000), true);
   await syncAll(new Date(Date.now() + 3000));
 }
+
+/** Demo only: wipe everything and start again from the seed on the next sign-in. */
+export async function resetDemo() {
+  await db.execute(
+    "truncate users, groups, spotify_items, recommendations, listening_events, hotlist_picks, voice_notes, sunday_mixes, festivals restart identity cascade" as never,
+  );
+  resetFakeSpotify();
+}

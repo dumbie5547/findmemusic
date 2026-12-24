@@ -13,9 +13,9 @@ import { DropForm } from "./DropForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string; links?: string }> }) {
   const { userId } = await getSession();
-  const { error } = await searchParams;
+  const { error, links } = await searchParams;
 
   if (!userId) {
     return (
@@ -61,7 +61,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
       {demoMode() && <DemoPanel userId={userId} />}
 
-      <DropForm categories={categories} />
+      <DropForm categories={categories} defaultLinks={links} />
 
       <h2>In the Crate</h2>
       {feed.length === 0 && <p className="muted">Nothing yet. Drop the first one.</p>}

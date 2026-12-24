@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { db, schema } from "./db";
+import { rememberTracks } from "./catalogue";
 import { hasListened } from "./domain/listened";
 import { desiredHotlist, desiredToListen, diffPlaylist, isDueForLater } from "./domain/playlistSync";
 import type { SpotifyClient } from "./spotify/client";
@@ -25,6 +26,7 @@ async function pullPlays(userId: string, client: SpotifyClient) {
     .limit(1);
   const { items } = await client.recentlyPlayed(last ? last.playedAt.getTime() : undefined);
   if (!items.length) return 0;
+  await rememberTracks(items.map((i) => i.track));
   await db
     .insert(schema.listeningEvents)
     .values(

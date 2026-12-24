@@ -31,6 +31,12 @@ function albumRow(a: SpotifyAlbum): Item {
   };
 }
 
+/** Caches tracks Spotify already sent us (for example in recently played), with no extra calls. */
+export async function rememberTracks(tracks: SpotifyTrack[]) {
+  const unique = [...new Map(tracks.map((t) => [t.id, t])).values()];
+  await upsert(unique.map(trackRow));
+}
+
 async function upsert(rows: Item[]) {
   for (const row of rows) {
     await db

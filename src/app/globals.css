@@ -69,3 +69,7 @@ select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(
 .drop-link { text-decoration: none; }
 ol.mix { padding-left: 1.4rem; }
 ol.mix li { margin: 6px 0; }
+input[type="number"] { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); width: 8rem; }
+.chip[aria-current="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+a.chip { text-decoration: none; }
+h3 { font-size: 1rem; margin: 14px 0 4px; }

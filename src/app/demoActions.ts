@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { resetDemo } from "@/lib/demo/seed";
 import { playSomethingNew, playToListen } from "@/lib/demo/listen";
 import { getSession } from "@/lib/session";
 import { demoMode } from "@/lib/spotify/transport";
@@ -40,4 +42,12 @@ export async function demoBuildMixAction() {
   await buildWeeklyMix(member.group.id, new Date(), true);
   await syncAll();
   revalidatePath("/mix");
+}
+
+/** Demo only: wipe the demo and sign out, so the next sign-in starts from fresh sample data. */
+export async function demoResetAction() {
+  if (!demoMode()) return;
+  await resetDemo();
+  (await getSession()).destroy();
+  redirect("/");
 }

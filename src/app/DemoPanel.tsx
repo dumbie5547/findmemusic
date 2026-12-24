@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { DEMO_ALBUMS, DEMO_FRIENDS, DEMO_TRACKS } from "@/lib/demo/catalogue";
 import { fakePlaylistsOf } from "@/lib/demo/fakeSpotify";
-import { demoListenAction, demoPlayNewAction, demoSyncAction } from "./demoActions";
+import { demoListenAction, demoPlayNewAction, demoResetAction, demoSyncAction } from "./demoActions";
 
 /** Shown only in demo mode: what "your Spotify" holds, links to paste, and buttons to move time on. */
 export async function DemoPanel({ userId }: { userId: string }) {
@@ -58,6 +58,11 @@ export async function DemoPanel({ userId }: { userId: string }) {
           ))}
         </ul>
       </details>
+      <form action={demoResetAction} style={{ marginTop: 8 }}>
+        <button className="small quiet" type="submit">
+          Start the demo again from scratch
+        </button>
+      </form>
     </section>
   );
 }

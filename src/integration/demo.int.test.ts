@@ -97,6 +97,15 @@ run("demo mode", () => {
     expect(await makeFestivalPlaylist(sasha.id, fest.id)).toBe(made); // refreshing doesn't duplicate
     expect(fakePlaylistsOf("demo-sasha").find((p) => p.name === "Crate: Green Man 2027")!.trackIds).toHaveLength(made);
 
+    const { compareWith } = await import("@/lib/compare");
+    const robin = users.find((u) => u.spotifyUserId === "demo-robin")!;
+    const cmp = (await compareWith(sasha.id, robin.id))!;
+    expect(cmp.onlyMine.map((a) => a.name)).toEqual(["The Last Dinner Party"]);
+    expect(cmp.onlyMine[0].trackName).toBe("Burn Alive");
+    expect(cmp.onlyTheirs.map((a) => a.name)).toEqual(["Khruangbin"]);
+    const outsiderCheck = await compareWith(sasha.id, sasha.id);
+    expect(outsiderCheck).toBeNull();
+
     const kit = users.find((u) => u.spotifyUserId === "demo-kit")!;
     const toListen = () => fakePlaylistsOf("demo-kit").find((p) => p.name === "Crate: To listen")!;
     expect(toListen().trackIds.length).toBeGreaterThan(0);

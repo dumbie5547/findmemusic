@@ -9,7 +9,7 @@
     "5432": { "label": "Postgres", "onAutoForward": "silent" }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postAttachCommand": "npm run dev",
+  "postAttachCommand": "DATABASE_URL=postgres://crate:crate@localhost:5432/crate npm run db:migrate && npm run dev",
   "customizations": {
     "codespaces": { "openFiles": ["README.md"] },
     "vscode": { "extensions": ["dbaeumer.vscode-eslint"] }

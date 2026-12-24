@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { dropAction, type DropFormState } from "./actions";
 import { VoiceRecorder } from "./VoiceRecorder";
 
-export function DropForm({ categories }: { categories: { id: string; name: string }[] }) {
+export function DropForm({ categories, defaultLinks }: { categories: { id: string; name: string }[]; defaultLinks?: string }) {
   const [state, action, pending] = useActionState<DropFormState, FormData>(dropAction, {});
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -17,6 +17,7 @@ export function DropForm({ categories }: { categories: { id: string; name: strin
       <textarea
         id="links"
         name="links"
+        defaultValue={defaultLinks}
         required
         placeholder="Paste a Spotify link to an album, a song, or up to 5 songs by one artist (one per line)"
       />
