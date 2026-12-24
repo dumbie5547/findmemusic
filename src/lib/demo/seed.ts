@@ -7,6 +7,7 @@ import { db, schema } from "../db";
 import { createDrop } from "../drops";
 import { groupFor, joinOrCreate } from "../groups";
 import { addComment, setFavourite, setReaction } from "../feedback";
+import { createFestival, setGoing } from "../festivals";
 import { confirmPick } from "../hotlist";
 import { buildWeeklyMix } from "../sundayMix";
 import { saveTokens } from "../spotify/tokens";
@@ -86,6 +87,17 @@ async function seed() {
   // Robin shares theirs, so the Hotlist starts with one song; Sasha's stays a suggestion to try.
   const [robinPick] = await db.select().from(schema.hotlistPicks).where(eq(schema.hotlistPicks.userId, users[1].id));
   if (robinPick) await confirmPick(users[1].id, robinPick.id, "Perfect for a Sunday morning.");
+  // A festival two of them are going to, with a lineup that mixes known and unknown acts.
+  const festival = await createFestival({
+    userId: users[0].id,
+    groupId: group.id,
+    name: "Green Man 2027",
+    startsOn: "2027-08-19",
+    place: "Brecon Beacons",
+    lineup: "FRIDAY\nThe Last Dinner Party\nKhruangbin\nSATURDAY\nSampha\nWet Leg\nBlack Country, New Road\nSUNDAY\nArlo Parks • Fontaines D.C. • The Lantern Moths",
+  });
+  if (festival.ok) await setGoing(users[3].id, festival.id, true);
+
   await buildWeeklyMix(group.id, new Date(Date.now() + 3000), true);
   await syncAll(new Date(Date.now() + 3000));
 }

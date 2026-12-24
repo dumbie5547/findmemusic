@@ -4,6 +4,7 @@ const TABS = [
   { href: "/", label: "Crate" },
   { href: "/hotlist", label: "Hotlist" },
   { href: "/mix", label: "Sunday Mix" },
+  { href: "/festivals", label: "Festivals" },
 ] as const;
 
 export function AppHeader({ title, current }: { title: string; current: (typeof TABS)[number]["href"] }) {

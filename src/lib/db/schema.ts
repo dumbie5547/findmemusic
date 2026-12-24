@@ -278,3 +278,48 @@ export const sundayMixes = pgTable(
   },
   (t) => [uniqueIndex("sunday_mixes_group_week").on(t.groupId, t.weekStart)],
 );
+
+/** A festival someone in the group is going to. Lineups are pasted in and matched to Spotify artists. */
+export const festivals = pgTable("festivals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  groupId: uuid("group_id")
+    .notNull()
+    .references(() => groups.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  startsOn: text("starts_on"),
+  place: text("place"),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: createdAt(),
+});
+
+export const festivalActs = pgTable(
+  "festival_acts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    festivalId: uuid("festival_id")
+      .notNull()
+      .references(() => festivals.id, { onDelete: "cascade" }),
+    /** As written on the lineup. */
+    name: text("name").notNull(),
+    /** Null when no Spotify artist matched the name exactly. */
+    spotifyArtistId: text("spotify_artist_id"),
+    position: integer("position").notNull(),
+  },
+  (t) => [index("festival_acts_festival").on(t.festivalId)],
+);
+
+/** Who is going. Each person can have their own "getting to know the lineup" playlist. */
+export const festivalMembers = pgTable(
+  "festival_members",
+  {
+    festivalId: uuid("festival_id")
+      .notNull()
+      .references(() => festivals.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    spotifyPlaylistId: text("spotify_playlist_id"),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.festivalId, t.userId] })],
+);

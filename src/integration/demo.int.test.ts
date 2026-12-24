@@ -80,6 +80,23 @@ run("demo mode", () => {
     const sundayPl = fakePlaylistsOf("demo-jo").find((p) => p.name === "Crate: Sunday Mix")!;
     expect(sundayPl.trackIds).toEqual(mix.entries.map((e) => e.trackId));
 
+    const { festivalView, makeFestivalPlaylist } = await import("@/lib/festivals");
+    const [fest] = await db.select().from(schema.festivals);
+    const acts = await db.select().from(schema.festivalActs).where(eq(schema.festivalActs.festivalId, fest.id));
+    expect(acts).toHaveLength(8);
+    expect(acts.find((a) => a.name === "Black Country, New Road")?.spotifyArtistId).toBeTruthy();
+    expect(acts.find((a) => a.name === "The Lantern Moths")?.spotifyArtistId).toBeNull();
+    const view = (await festivalView(fest.id, sasha.id))!;
+    expect(view.going.sort()).toEqual(["Kit", "Sasha"]);
+    expect(view.yours.map((a) => a.name)).toContain("The Last Dinner Party"); // Sasha found them this week
+    expect(view.friends.find((a) => a.name === "Khruangbin")?.fans).toEqual(["Robin"]);
+    const made = await makeFestivalPlaylist(sasha.id, fest.id);
+    expect(made).toBeGreaterThan(0);
+    const festPl = fakePlaylistsOf("demo-sasha").find((p) => p.name === "Crate: Green Man 2027")!;
+    expect(festPl.trackIds).toHaveLength(made);
+    expect(await makeFestivalPlaylist(sasha.id, fest.id)).toBe(made); // refreshing doesn't duplicate
+    expect(fakePlaylistsOf("demo-sasha").find((p) => p.name === "Crate: Green Man 2027")!.trackIds).toHaveLength(made);
+
     const kit = users.find((u) => u.spotifyUserId === "demo-kit")!;
     const toListen = () => fakePlaylistsOf("demo-kit").find((p) => p.name === "Crate: To listen")!;
     expect(toListen().trackIds.length).toBeGreaterThan(0);

@@ -52,7 +52,11 @@ export class SpotifyClient {
   /** Spotify caps search at 10 results per request for Personal-tier apps. */
   search(q: string, type: "track" | "album" | "artist") {
     const params = new URLSearchParams({ q, type, limit: "10" });
-    return this.call<{ tracks?: { items: SpotifyTrack[] }; albums?: { items: SpotifyAlbum[] } }>(`/search?${params}`);
+    return this.call<{
+      tracks?: { items: SpotifyTrack[] };
+      albums?: { items: SpotifyAlbum[] };
+      artists?: { items: { id: string; name: string; images?: { url: string }[] }[] };
+    }>(`/search?${params}`);
   }
 
   recentlyPlayed(afterMs?: number) {

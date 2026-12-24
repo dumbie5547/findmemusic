@@ -110,10 +110,20 @@ export async function handleFakeSpotify(url: string, init: RequestInit = {}): Pr
     return json({ items: DEMO_ALBUMS.filter((a) => a.artistId === m![1]).map((a) => ({ id: a.id, name: a.name })) });
   }
   if (path === "/search") {
-    const q = (u.searchParams.get("q") ?? "").toLowerCase();
-    const albums = DEMO_ALBUMS.filter((a) => `${a.name} ${a.artistName}`.toLowerCase().includes(q)).slice(0, 10);
-    const tracks = [...DEMO_TRACKS.values()].filter((t) => t.name.toLowerCase().includes(q)).slice(0, 10);
-    return json({ albums: { items: albums.map(albumJson) }, tracks: { items: tracks.map(trackJson) } });
+    // Supports plain text and an artist:"Name" filter, like Spotify's search.
+    let q = (u.searchParams.get("q") ?? "").toLowerCase();
+    const artistFilter = /artist:"([^"]+)"/.exec(q)?.[1];
+    q = q.replace(/artist:"[^"]+"/, "").trim();
+    const byArtist = (name: string) => !artistFilter || name.toLowerCase() === artistFilter;
+    const albums = DEMO_ALBUMS.filter((a) => byArtist(a.artistName) && `${a.name} ${a.artistName}`.toLowerCase().includes(q)).slice(0, 10);
+    const tracks = [...DEMO_TRACKS.values()]
+      .filter((t) => byArtist(demoAlbum(t.albumId)!.artistName) && `${t.name} ${demoAlbum(t.albumId)!.artistName}`.toLowerCase().includes(q))
+      .slice(0, 10);
+    const artists = [...new Map(DEMO_ALBUMS.map((a) => [a.artistId, a])).values()]
+      .filter((a) => a.artistName.toLowerCase().includes(q))
+      .slice(0, 10)
+      .map((a) => ({ id: a.artistId, name: a.artistName, images: [{ url: a.imageUrl }] }));
+    return json({ albums: { items: albums.map(albumJson) }, tracks: { items: tracks.map(trackJson) }, artists: { items: artists } });
   }
   if (path === "/me/player/recently-played") {
     const after = Number(u.searchParams.get("after") ?? 0);

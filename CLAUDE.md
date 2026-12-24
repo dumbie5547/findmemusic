@@ -21,6 +21,7 @@ schedule (`vercel.json`) running the 30-minute sync · GitHub Actions for CI.
 | `src/lib/voice.ts` | Voice notes: audio kept in Postgres (`voice_notes.data`) for now, served only within the group. |
 | `src/lib/feedback.ts` | Reactions (loved, liked, not for me), favourite track, comments, manual "listened" fallback. |
 | `src/lib/sundayMix.ts` | Weekly mix built Sunday 6pm UK from the week's drops and finds. Rule in `domain/sundayMix.ts`. |
+| `src/lib/festivals.ts` | Festivals people join: pasted lineups matched to Spotify artists by exact name, lineup playlist. Parsing in `domain/lineup.ts`. |
 | `src/lib/hotlist.ts` | Hotlist suggestions from new plays, tap to share. Rule in `domain/hotlist.ts`. |
 | `src/app/` | Pages, server actions, API routes. |
 
