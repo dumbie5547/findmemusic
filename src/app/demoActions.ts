@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { addDemoHistory } from "@/lib/demo/history";
 import { resetDemo } from "@/lib/demo/seed";
 import { playSomethingNew, playToListen } from "@/lib/demo/listen";
 import { getSession } from "@/lib/session";
@@ -50,4 +51,12 @@ export async function demoResetAction() {
   await resetDemo();
   (await getSession()).destroy();
   redirect("/");
+}
+
+/** Demo only: make up a year of history so the Story has something to tell. */
+export async function demoHistoryAction() {
+  const member = await currentMember();
+  if (!demoMode() || !member) return;
+  await addDemoHistory(member.group.id);
+  revalidatePath("/story");
 }

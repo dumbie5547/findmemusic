@@ -95,6 +95,13 @@ export default async function Home({
 
       {demoMode() && <DemoPanel userId={userId} />}
 
+      {(new Date().getUTCMonth() === 11 || demoMode()) && (
+        <Link href="/story" className="card story-teaser">
+          <strong>Our {new Date().getUTCFullYear()} in music →</strong>
+          <span className="muted">Who introduced whom to what, the most loved drop, and the one that stuck.</span>
+        </Link>
+      )}
+
       <DropForm categories={categories} defaultLinks={links} />
 
       <h2>In the Crate</h2>
