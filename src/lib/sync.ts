@@ -6,10 +6,13 @@ import type { SpotifyClient } from "./spotify/client";
 import { SpotifyError } from "./spotify/client";
 import { clientFor } from "./spotify/tokens";
 import { refreshTopArtists, suggestHotlist } from "./hotlist";
+import { isMixDue } from "./domain/sundayMix";
+import { buildWeeklyMix, latestMix } from "./sundayMix";
 
 const PLAYLIST_NAMES = {
   to_listen: { name: "Crate: To listen", description: "Picks from the group you haven't played yet. Kept up to date by the Crate." },
   hotlist: { name: "Crate: Hotlist", description: "New music the group is into right now. Kept up to date by the Crate." },
+  sunday_mix: { name: "Crate: Sunday Mix", description: "The week's best drops and finds, made every Sunday evening." },
 } as const;
 
 /** Stores new plays since the last one we saw. Spotify only returns the last 50. */
@@ -92,7 +95,7 @@ async function trackIdsFor(recommendationIds: string[]): Promise<Map<string, str
   return out;
 }
 
-async function ensurePlaylist(userId: string, groupId: string, kind: "to_listen" | "hotlist", client: SpotifyClient) {
+async function ensurePlaylist(userId: string, groupId: string, kind: keyof typeof PLAYLIST_NAMES, client: SpotifyClient) {
   const [existing] = await db
     .select()
     .from(schema.playlists)
@@ -146,6 +149,13 @@ async function syncPlaylists(userId: string, groupId: string, client: SpotifyCli
   );
   const hl = await ensurePlaylist(userId, groupId, "hotlist", client);
   await applyPlaylist(hl.id, hl.spotifyPlaylistId, hotlist, client);
+
+  // The Sunday Mix playlist appears once the first mix exists, and always holds the latest one.
+  const mix = await latestMix(groupId);
+  if (mix) {
+    const sm = await ensurePlaylist(userId, groupId, "sunday_mix", client);
+    await applyPlaylist(sm.id, sm.spotifyPlaylistId, mix.entries.map((e) => `spotify:track:${e.trackId}`), client);
+  }
 }
 
 export interface SyncReport {
@@ -162,6 +172,9 @@ export async function syncAll(now = new Date()): Promise<SyncReport> {
     .select({ userId: schema.groupMembers.userId, groupId: schema.groupMembers.groupId })
     .from(schema.groupMembers);
   const report: SyncReport = { users: 0, plays: 0, suggestions: 0, failures: [], quotaExceeded: false };
+  if (isMixDue(now)) {
+    for (const groupId of new Set(members.map((m) => m.groupId))) await buildWeeklyMix(groupId, now);
+  }
   for (const m of members) {
     try {
       const client = await clientFor(m.userId);

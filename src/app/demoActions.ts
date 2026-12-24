@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { playSomethingNew, playToListen } from "@/lib/demo/listen";
 import { getSession } from "@/lib/session";
 import { demoMode } from "@/lib/spotify/transport";
+import { currentMember } from "@/lib/member";
+import { buildWeeklyMix } from "@/lib/sundayMix";
 import { syncAll } from "@/lib/sync";
 
 /** Demo only: play everything in your To listen playlist, then run the sync the schedule would run. */
@@ -29,4 +31,13 @@ export async function demoPlayNewAction() {
   await playSomethingNew(userId);
   await syncAll();
   revalidatePath("/hotlist");
+}
+
+/** Demo only: build this week's Sunday Mix now instead of on Sunday evening, then sync playlists. */
+export async function demoBuildMixAction() {
+  const member = await currentMember();
+  if (!demoMode() || !member) return;
+  await buildWeeklyMix(member.group.id, new Date(), true);
+  await syncAll();
+  revalidatePath("/mix");
 }

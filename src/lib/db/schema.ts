@@ -261,3 +261,20 @@ export const hotlistPicks = pgTable("hotlist_picks", {
   suggestedAt: createdAt(),
   extra: jsonb("extra"),
 });
+
+/** One Sunday Mix per group per week (UK weeks, labelled by their Monday). */
+export const sundayMixes = pgTable(
+  "sunday_mixes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    weekStart: text("week_start").notNull(),
+    /** MixEntry[]: each track and where it came from. */
+    entries: jsonb("entries").notNull(),
+    recap: jsonb("recap").notNull(),
+    builtAt: timestamp("built_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("sunday_mixes_group_week").on(t.groupId, t.weekStart)],
+);

@@ -8,6 +8,7 @@ import { createDrop } from "../drops";
 import { groupFor, joinOrCreate } from "../groups";
 import { addComment, setFavourite, setReaction } from "../feedback";
 import { confirmPick } from "../hotlist";
+import { buildWeeklyMix } from "../sundayMix";
 import { saveTokens } from "../spotify/tokens";
 import { syncAll } from "../sync";
 import { DEMO_ALBUMS, DEMO_FRIENDS } from "./catalogue";
@@ -85,5 +86,6 @@ async function seed() {
   // Robin shares theirs, so the Hotlist starts with one song; Sasha's stays a suggestion to try.
   const [robinPick] = await db.select().from(schema.hotlistPicks).where(eq(schema.hotlistPicks.userId, users[1].id));
   if (robinPick) await confirmPick(users[1].id, robinPick.id, "Perfect for a Sunday morning.");
+  await buildWeeklyMix(group.id, new Date(Date.now() + 3000), true);
   await syncAll(new Date(Date.now() + 3000));
 }

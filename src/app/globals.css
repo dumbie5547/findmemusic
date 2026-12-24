@@ -67,3 +67,5 @@ ul.plain { list-style: none; padding: 0; margin: 4px 0; }
 ul.plain li { padding: 2px 0; }
 select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 .drop-link { text-decoration: none; }
+ol.mix { padding-left: 1.4rem; }
+ol.mix li { margin: 6px 0; }

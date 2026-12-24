@@ -72,6 +72,14 @@ run("demo mode", () => {
     const hotlistPl = fakePlaylistsOf("demo-jo").find((p) => p.name === "Crate: Hotlist")!;
     expect(hotlistPl.trackIds).toEqual([hot.picks[0].trackId]);
 
+    const { latestMix } = await import("@/lib/sundayMix");
+    const mix = (await latestMix(group.id))!;
+    expect(mix.recap.top?.from).toBe("Robin"); // Kit loved Robin's album
+    expect(mix.entries[0]).toMatchObject({ source: "drop", trackId: (await import("@/lib/demo/catalogue")).DEMO_ALBUMS[0].trackIds[2] });
+    expect(mix.entries.some((e) => e.source === "hotlist")).toBe(true);
+    const sundayPl = fakePlaylistsOf("demo-jo").find((p) => p.name === "Crate: Sunday Mix")!;
+    expect(sundayPl.trackIds).toEqual(mix.entries.map((e) => e.trackId));
+
     const kit = users.find((u) => u.spotifyUserId === "demo-kit")!;
     const toListen = () => fakePlaylistsOf("demo-kit").find((p) => p.name === "Crate: To listen")!;
     expect(toListen().trackIds.length).toBeGreaterThan(0);
