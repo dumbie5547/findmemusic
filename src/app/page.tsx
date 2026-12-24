@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
+import Link from "next/link";
+import { REACTION_EMOJI, reactionCounts } from "@/lib/domain/feedback";
 import { db, schema } from "@/lib/db";
 import { DROP_SIZE_LABEL } from "@/lib/domain/size";
 import { feedFor } from "@/lib/feed";
 import { groupFor } from "@/lib/groups";
 import { getSession } from "@/lib/session";
-import { spotifyUrl } from "@/lib/spotify/links";
 import { demoMode } from "@/lib/spotify/transport";
 import { DemoPanel } from "./DemoPanel";
 import { AppHeader } from "./AppHeader";
@@ -74,13 +75,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             <div>
               <div className="size">{DROP_SIZE_LABEL[d.size]}</div>
               <strong>
-                {first ? (
-                  <a href={demoMode() ? undefined : spotifyUrl({ kind: first.kind, id: first.spotifyId })} target="_blank" rel="noreferrer">
-                    {title}
-                  </a>
-                ) : (
-                  title
-                )}
+                <Link href={`/drop/${d.id}`}>{title}</Link>
               </strong>
               <div className="muted">{first?.artistNames.join(", ")}</div>
               <div className="chips">
@@ -96,6 +91,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                 From {d.from}
                 {d.listened.length > 0 && <> · Listened: {d.listened.join(", ")}</>}
                 {d.waiting.length > 0 && <> · Waiting: {d.waiting.join(", ")}</>}
+              </div>
+              <div className="row muted">
+                {reactionCounts(d.reactions).map((c) => (
+                  <span key={c.reaction}>
+                    {REACTION_EMOJI[c.reaction]} {c.count}
+                  </span>
+                ))}
+                <Link href={`/drop/${d.id}`}>{d.comments ? `💬 ${d.comments}` : "React or comment"}</Link>
               </div>
             </div>
           </article>

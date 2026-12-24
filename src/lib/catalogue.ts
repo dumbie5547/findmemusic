@@ -55,7 +55,19 @@ export async function cacheTracks(client: SpotifyClient, ids: string[]) {
 
 /** Albums over 50 tracks are cut at the first page; rare enough for now. */
 export async function cacheAlbum(client: SpotifyClient, id: string) {
-  const row = albumRow(await client.album(id));
-  await upsert([row]);
+  const album = await client.album(id);
+  const row = albumRow(album);
+  // Cache the album's tracks too, so people can pick a favourite and plays can be named.
+  const tracks: Item[] = album.tracks.items.map((t) => ({
+    spotifyId: t.id,
+    kind: "track",
+    name: t.name,
+    artistNames: album.artists.map((a) => a.name),
+    artistIds: album.artists.map((a) => a.id),
+    imageUrl: album.images[0]?.url,
+    durationMs: t.duration_ms,
+    releaseDate: album.release_date,
+  }));
+  await upsert([row, ...tracks]);
   return row;
 }

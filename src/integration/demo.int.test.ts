@@ -50,6 +50,20 @@ run("demo mode", () => {
     expect(feed).toHaveLength(4);
     expect(feed.some((d) => d.listened.includes("Robin"))).toBe(true);
 
+    const robinsDrop = feed.find((d) => d.from === "Robin")!;
+    expect(robinsDrop.reactions).toEqual(["loved"]);
+    expect(robinsDrop.comments).toBe(2);
+    const { dropDetail, setReaction, markListened } = await import("@/lib/feedback");
+    const jo = users.find((u) => u.spotifyUserId === "demo-jo")!;
+    await setReaction(jo.id, robinsDrop.id, "not_for_me");
+    await setReaction(jo.id, robinsDrop.id, "liked"); // changing your mind replaces it
+    await markListened(jo.id, robinsDrop.id);
+    const detail = (await dropDetail(jo.id, robinsDrop.id))!;
+    expect(detail.reactions.map((r) => r.reaction).sort()).toEqual(["liked", "loved"]);
+    expect(detail.reactions.find((r) => r.name === "Kit")?.favourite).toBe("Dancing Circles");
+    expect(detail.me?.detectedBy).toBe("manual");
+    feed = await feedFor(group.id);
+
     const { hotlistFor } = await import("@/lib/hotlist");
     const sasha = users.find((u) => u.spotifyUserId === "demo-sasha")!;
     const hot = await hotlistFor(group.id, sasha.id);

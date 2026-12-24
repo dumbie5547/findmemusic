@@ -6,6 +6,7 @@ import { eq, inArray } from "drizzle-orm";
 import { db, schema } from "../db";
 import { createDrop } from "../drops";
 import { groupFor, joinOrCreate } from "../groups";
+import { addComment, setFavourite, setReaction } from "../feedback";
 import { confirmPick } from "../hotlist";
 import { saveTokens } from "../spotify/tokens";
 import { syncAll } from "../sync";
@@ -64,6 +65,13 @@ async function seed() {
     });
     if (!res.ok) throw new Error(`Demo drop failed: ${res.error}`);
   }
+
+  // Some feedback to look at: Kit loved Robin's album and said so.
+  const [robinsAlbum] = await db.select().from(schema.recommendations).where(eq(schema.recommendations.fromUserId, users[1].id));
+  await setReaction(users[3].id, robinsAlbum.id, "loved");
+  await setFavourite(users[3].id, robinsAlbum.id, DEMO_ALBUMS[0].trackIds[2]);
+  await addComment(users[3].id, robinsAlbum.id, "Dancing Circles is unreal. Saving this for the train.");
+  await addComment(users[1].id, robinsAlbum.id, "Told you! Wait till you get to the last track.");
 
   // Robin has already played Jo's song, so one drop shows "Listened" straight away.
   fakePlay(DEMO_FRIENDS[1].id, [DEMO_ALBUMS[1].trackIds[1]], Date.now() + 1000);

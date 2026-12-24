@@ -1,6 +1,7 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "./db";
 import { dropSize } from "./domain/size";
+import { feedbackSummary } from "./feedback";
 
 export async function feedFor(groupId: string, limit = 50) {
   const recs = await db
@@ -21,7 +22,7 @@ export async function feedFor(groupId: string, limit = 50) {
   if (!recs.length) return [];
   const ids = recs.map((r) => r.id);
 
-  const [items, cats, recips] = await Promise.all([
+  const [items, cats, recips, fb] = await Promise.all([
     db
       .select({
         recommendationId: schema.recommendationItems.recommendationId,
@@ -50,6 +51,7 @@ export async function feedFor(groupId: string, limit = 50) {
       .from(schema.recipients)
       .innerJoin(schema.users, eq(schema.users.id, schema.recipients.userId))
       .where(inArray(schema.recipients.recommendationId, ids)),
+    feedbackSummary(ids),
   ]);
 
   return recs.map((r) => ({
@@ -58,6 +60,8 @@ export async function feedFor(groupId: string, limit = 50) {
     items: items.filter((i) => i.recommendationId === r.id),
     categories: cats.filter((c) => c.recommendationId === r.id).map((c) => c.name),
     listened: recips.filter((x) => x.recommendationId === r.id && x.status === "listened").map((x) => x.name),
+    reactions: fb.get(r.id)?.reactions ?? [],
+    comments: fb.get(r.id)?.comments ?? 0,
     waiting: recips.filter((x) => x.recommendationId === r.id && x.status !== "listened").map((x) => x.name),
   }));
 }
