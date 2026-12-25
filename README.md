@@ -32,6 +32,9 @@ itself. That sign-in hop out to Spotify and back still needs checking on a real 
 
 ## Set up
 
+**Going live on Vercel and Supabase: follow [docs/GO_LIVE.md](docs/GO_LIVE.md)** (about 20 minutes,
+with a `/api/health` check at the end). The notes below are for running it on your own machine.
+
 1. **Spotify app.** In the [developer dashboard](https://developer.spotify.com/dashboard),
    create an app with the Web API. Add redirect URIs for local
    (`http://127.0.0.1:3000/api/auth/callback`) and production
