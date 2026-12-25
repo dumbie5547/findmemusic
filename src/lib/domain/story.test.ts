@@ -68,3 +68,22 @@ describe("assignPersonas", () => {
     expect(assignPersonas({ scout: { a: 1 }, crowdPleaser: {}, narrator: {}, digger: {}, chatterbox: {}, openEars: {} }, ["a", "b"])).toEqual({ a: "scout", b: "openEars" });
   });
 });
+
+import { yearPlaylistTracks } from "./story";
+
+describe("yearPlaylistTracks", () => {
+  const at = (d: number) => new Date(Date.UTC(2026, 0, d));
+  it("puts the best loved first and takes favourites from albums", () => {
+    const tracks = yearPlaylistTracks([
+      { kind: "tracks", trackIds: ["s1", "s2"], favouriteTrackIds: [], score: 1, sharedAt: at(1) },
+      { kind: "album", trackIds: ["a1", "a2", "a3"], favouriteTrackIds: ["a3", "a3", "zz"], score: 5, sharedAt: at(2) },
+      { kind: "album", trackIds: ["b1", "b2"], favouriteTrackIds: [], score: 1, sharedAt: at(3) },
+    ]);
+    expect(tracks).toEqual(["a3", "s1", "s2", "b1"]);
+  });
+  it("drops repeats and caps the length", () => {
+    const drops = Array.from({ length: 10 }, (_, i) => ({ kind: "tracks", trackIds: [`t${i}`, "same"], favouriteTrackIds: [], score: 0, sharedAt: at(i + 1) }));
+    const tracks = yearPlaylistTracks(drops, 5);
+    expect(tracks).toEqual(["t0", "same", "t1", "t2", "t3"]);
+  });
+});

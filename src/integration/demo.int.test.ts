@@ -136,6 +136,16 @@ run("demo mode", () => {
     expect(story.top?.lovedBy.length).toBeGreaterThan(0);
     expect(story.stuck?.plays).toBeGreaterThan(0);
     expect(new Set(story.people.map((p) => p.persona)).size).toBe(story.people.length);
+
+    const { makeYearPlaylist } = await import("@/lib/story");
+    const { fakePlaylistsOf } = await import("@/lib/demo/fakeSpotify");
+    const [sasha] = await db.select().from(schema.users).where((await import("drizzle-orm")).eq(schema.users.spotifyUserId, "demo-sasha"));
+    const n = await makeYearPlaylist(sasha.id, group.id, 2026);
+    expect(n).toBeGreaterThan(10);
+    expect(await makeYearPlaylist(sasha.id, group.id, 2026)).toBe(n); // same playlist again, not a second one
+    const ours = fakePlaylistsOf("demo-sasha").filter((pl) => pl.name === "Crate: Our 2026");
+    expect(ours).toHaveLength(1);
+    expect(ours[0].trackIds).toHaveLength(n);
   });
 
   it("gives someone joining late the last fortnight's drops, and rejects bad invites", async () => {

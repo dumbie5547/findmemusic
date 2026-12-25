@@ -1,7 +1,54 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { db, schema } from "./db";
-import { isReaction } from "./domain/feedback";
-import { buildStory } from "./domain/story";
+import { isReaction, reactionScore } from "./domain/feedback";
+import { diffPlaylist } from "./domain/playlistSync";
+import { buildStory, yearPlaylistTracks } from "./domain/story";
+import { clientFor } from "./spotify/tokens";
+
+/**
+ * Makes (or refreshes) "Crate: Our <year>" in the user's own Spotify: the year's drops, best
+ * loved first. Found again by name, so tapping twice doesn't make a second playlist.
+ */
+export async function makeYearPlaylist(userId: string, groupId: string, year: number) {
+  const start = new Date(Date.UTC(year, 0, 1));
+  const end = new Date(Date.UTC(year + 1, 0, 1));
+  const recs = (await db.select().from(schema.recommendations).where(eq(schema.recommendations.groupId, groupId))).filter(
+    (r) => r.createdAt >= start && r.createdAt < end,
+  );
+  if (!recs.length) return 0;
+  const ids = recs.map((r) => r.id);
+  const [items, fb] = await Promise.all([
+    db
+      .select({ recommendationId: schema.recommendationItems.recommendationId, spotifyId: schema.spotifyItems.spotifyId, trackIds: schema.spotifyItems.trackIds })
+      .from(schema.recommendationItems)
+      .innerJoin(schema.spotifyItems, eq(schema.spotifyItems.spotifyId, schema.recommendationItems.spotifyId))
+      .where(inArray(schema.recommendationItems.recommendationId, ids))
+      .orderBy(schema.recommendationItems.position),
+    db.select().from(schema.feedback).where(inArray(schema.feedback.recommendationId, ids)),
+  ]);
+  const trackIds = yearPlaylistTracks(
+    recs.map((r) => {
+      const its = items.filter((i) => i.recommendationId === r.id);
+      const f = fb.filter((x) => x.recommendationId === r.id);
+      return {
+        kind: r.kind,
+        trackIds: r.kind === "album" ? (its[0]?.trackIds ?? []) : its.map((i) => i.spotifyId),
+        favouriteTrackIds: f.flatMap((x) => (x.favouriteTrackId ? [x.favouriteTrackId] : [])),
+        score: reactionScore(f.map((x) => x.reaction).filter(isReaction)),
+        sharedAt: r.createdAt,
+      };
+    }),
+  );
+  const uris = trackIds.map((id) => `spotify:track:${id}`);
+  const client = await clientFor(userId);
+  const name = `Crate: Our ${year}`;
+  const found = (await client.myPlaylists()).items.find((p) => p?.name === name);
+  const playlistId = found?.id ?? (await client.createPlaylist(name, `The group's ${year} in drops, best loved first. Made by the Crate.`)).id;
+  const { add, remove } = diffPlaylist(await client.playlistItemUris(playlistId), uris);
+  if (remove.length) await client.removeItems(playlistId, remove);
+  if (add.length) await client.addItems(playlistId, add);
+  return uris.length;
+}
 
 /** The group's story for a calendar year (UK new year is close enough to UTC for this). */
 export async function storyFor(groupId: string, year: number) {

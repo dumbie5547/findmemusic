@@ -102,3 +102,6 @@ code.invite { font-size: 0.8rem; word-break: break-all; background: var(--surfac
 @media (prefers-reduced-motion: reduce) { .story-slide { animation: none; } .story { transition: none; } }
 .story-teaser { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: #fff; border: 0; background: linear-gradient(120deg, #7c5cff, #ef476f 60%, #f2c14e); }
 .story-teaser .muted { color: rgba(255,255,255,0.9); }
+.story-playlist { margin-top: 20px; }
+.story-playlist button { background: #fff; color: #111; border: 0; font-weight: 600; }
+.story-playlist p { margin-top: 8px; }

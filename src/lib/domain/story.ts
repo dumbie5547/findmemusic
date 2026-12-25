@@ -192,3 +192,33 @@ export function buildStory(input: StoryInput) {
 }
 
 export type Story = ReturnType<typeof buildStory>;
+
+export interface YearPlaylistDrop {
+  kind: "album" | "tracks" | string;
+  /** Album: all its tracks in order. Songs: the songs shared. */
+  trackIds: string[];
+  favouriteTrackIds: string[];
+  score: number;
+  sharedAt: Date;
+}
+
+/**
+ * "Our year" playlist: the year's drops, best loved first. Songs go in as shared; an album
+ * contributes the tracks friends picked as their favourite, or its first track if nobody did.
+ * Ties keep the order they were shared in. Capped so it stays a listenable length.
+ */
+export function yearPlaylistTracks(drops: YearPlaylistDrop[], max = 60): string[] {
+  const ordered = [...drops].sort((a, b) => b.score - a.score || a.sharedAt.getTime() - b.sharedAt.getTime());
+  const out: string[] = [];
+  for (const d of ordered) {
+    const picks =
+      d.kind === "album"
+        ? d.favouriteTrackIds.length
+          ? [...new Set(d.favouriteTrackIds)].filter((t) => d.trackIds.includes(t))
+          : d.trackIds.slice(0, 1)
+        : d.trackIds;
+    for (const t of picks) if (!out.includes(t)) out.push(t);
+    if (out.length >= max) return out.slice(0, max);
+  }
+  return out;
+}

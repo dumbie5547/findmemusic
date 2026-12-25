@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Story } from "@/lib/domain/story";
+import { YearPlaylistButton } from "./YearPlaylistButton";
 
 const PALETTES = [
   ["#1db954", "#0b3d22"],
@@ -227,7 +228,8 @@ export function StorySlides({ story, groupName, year }: { story: Story; groupNam
         <p className="story-kicker">Next year</p>
         <h2 className="story-title">Whatever you find.</h2>
         <p>No quotas, no rush. One drop a month still counts.</p>
-        <p style={{ marginTop: 24 }}>
+        <YearPlaylistButton year={year} />
+        <p style={{ marginTop: 16 }}>
           <Link className="button" href="/" onClick={(e) => e.stopPropagation()}>
             Back to the Crate
           </Link>
