@@ -107,3 +107,5 @@ code.invite { font-size: 0.8rem; word-break: break-all; background: var(--surfac
 .story-playlist p { margin-top: 8px; }
 .landing { padding-left: 18px; margin: 12px 0 16px; }
 .landing li { margin: 6px 0; }
+.news { border-left: 3px solid var(--accent); }
+.news ul { margin: 6px 0 0; padding-left: 18px; }

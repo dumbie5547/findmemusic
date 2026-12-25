@@ -148,6 +148,24 @@ run("demo mode", () => {
     expect(ours[0].trackIds).toHaveLength(n);
   });
 
+  it("tells you what happened since you were last here", async () => {
+    const { eq, and } = await import("drizzle-orm");
+    const { db, schema } = await import("@/lib/db");
+    const { catchUp } = await import("@/lib/activity");
+    const { setReaction } = await import("@/lib/feedback");
+    const [group] = await db.select().from(schema.groups);
+    const [sasha] = await db.select().from(schema.users).where(eq(schema.users.spotifyUserId, "demo-sasha"));
+    const [jo] = await db.select().from(schema.users).where(eq(schema.users.spotifyUserId, "demo-jo"));
+    const [mine] = await db.select().from(schema.recommendations).where(and(eq(schema.recommendations.groupId, group.id), eq(schema.recommendations.fromUserId, sasha.id))).limit(1);
+    await db.update(schema.groupMembers).set({ lastSeenAt: null }).where(eq(schema.groupMembers.userId, sasha.id));
+    expect(await catchUp(sasha.id, group.id)).toBeNull(); // first visit just records the time
+    await db.delete(schema.feedback).where(and(eq(schema.feedback.recommendationId, mine.id), eq(schema.feedback.userId, jo.id)));
+    await setReaction(jo.id, mine.id, "loved");
+    const news = await catchUp(sasha.id, group.id);
+    expect(news?.onYours.find((o) => o.dropId === mine.id)?.loved).toEqual(["Jo"]);
+    expect(await catchUp(sasha.id, group.id)).toBeNull(); // seen now
+  });
+
   it("gives someone joining late the last fortnight's drops, and rejects bad invites", async () => {
     const { eq } = await import("drizzle-orm");
     const { db, schema } = await import("@/lib/db");

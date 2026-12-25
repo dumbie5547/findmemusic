@@ -12,8 +12,11 @@ import { DemoPanel } from "./DemoPanel";
 import { AppHeader } from "./AppHeader";
 import { CopyLink } from "./CopyLink";
 import { ShareDrop } from "./ShareDrop";
+import { catchUp } from "@/lib/activity";
 import { dropShareText } from "@/lib/domain/share";
 import { DropForm } from "./DropForm";
+
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 export const dynamic = "force-dynamic";
 
@@ -84,12 +87,13 @@ export default async function Home({
   const [{ mine }] = await db.select({ mine: count() }).from(schema.recommendations).where(eq(schema.recommendations.fromUserId, userId));
   const isNew = welcome === "1" || (mine === 0 && !!me && Date.now() - me.joinedAt.getTime() < 14 * 24 * 60 * 60 * 1000);
 
-  const [categories, feed] = await Promise.all([
+  const [categories, feed, news] = await Promise.all([
     db
       .select({ id: schema.categories.id, name: schema.categories.name })
       .from(schema.categories)
       .where(eq(schema.categories.groupId, group.id)),
     feedFor(group.id),
+    catchUp(userId, group.id),
   ]);
 
   return (
@@ -107,6 +111,31 @@ export default async function Home({
         </section>
       )}
       <p className="muted">Picks from others are in the &quot;Crate: To listen&quot; playlist in your Spotify.</p>
+
+      {news && (
+        <section className="card news">
+          <strong>Since you were last here</strong>
+          <ul>
+            {news.newDrops > 0 && (
+              <li>
+                {news.newDrops === 1 ? "A new drop" : `${news.newDrops} new drops`} from {andList(news.newFrom)}, waiting in your Spotify.
+              </li>
+            )}
+            {news.onYours.map((o) => (
+              <li key={o.dropId}>
+                <Link href={`/drop/${o.dropId}`}>{o.title}</Link>:{" "}
+                {[
+                  o.loved.length ? `${andList(o.loved)} loved it` : "",
+                  o.liked.length ? `${andList(o.liked)} liked it` : "",
+                  o.commented.length ? `${andList(o.commented)} said something` : "",
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {demoMode() && <DemoPanel userId={userId} />}
 
