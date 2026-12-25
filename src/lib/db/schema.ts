@@ -57,6 +57,8 @@ export const groupMembers = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     role: memberRole("role").notNull().default("member"),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    /** When they last opened the Crate, for "since you were last here". */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   },
   (t) => [primaryKey({ columns: [t.groupId, t.userId] })],
 );

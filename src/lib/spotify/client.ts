@@ -69,6 +69,11 @@ export class SpotifyClient {
     return this.call<{ items: { id: string }[] }>(`/me/top/${type}?time_range=${timeRange}&limit=50`);
   }
 
+  /** The first 50 of the user's playlists: enough to find one the app made. */
+  myPlaylists() {
+    return this.call<{ items: ({ id: string; name: string } | null)[] }>("/me/playlists?limit=50");
+  }
+
   createPlaylist(name: string, description: string) {
     return this.call<{ id: string }>("/me/playlists", {
       method: "POST",

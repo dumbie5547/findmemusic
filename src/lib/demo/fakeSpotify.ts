@@ -135,6 +135,12 @@ export async function handleFakeSpotify(url: string, init: RequestInit = {}): Pr
     return json({ items });
   }
   if (path.startsWith("/me/top/")) return json({ items: [] });
+  if (path === "/me/playlists" && method === "GET") {
+    const items = Object.entries(state().playlists)
+      .filter(([, pl]) => pl.owner === friend.id)
+      .map(([id, pl]) => ({ id, name: pl.name }));
+    return json({ items, next: null });
+  }
   if (path === "/me/playlists" && method === "POST") {
     const { name } = JSON.parse(bodyOf(init));
     const id = randomBytes(11).toString("hex").slice(0, 22);

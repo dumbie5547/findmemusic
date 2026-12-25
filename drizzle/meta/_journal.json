@@ -36,6 +36,13 @@
       "when": 1798088599212,
       "tag": "0004_festivals",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798157777866,
+      "tag": "0005_last_seen",
+      "breakpoints": true
     }
   ]
 }

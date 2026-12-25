@@ -13,6 +13,7 @@ export async function feedFor(groupId: string, limit = 50) {
       totalDurationMs: schema.recommendations.totalDurationMs,
       createdAt: schema.recommendations.createdAt,
       from: schema.users.displayName,
+      fromId: schema.recommendations.fromUserId,
     })
     .from(schema.recommendations)
     .innerJoin(schema.users, eq(schema.users.id, schema.recommendations.fromUserId))

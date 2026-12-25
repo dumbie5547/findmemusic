@@ -3,7 +3,7 @@
 # fresh random secrets, and sets up the database tables. The app then starts in demo mode.
 set -euo pipefail
 
-npm ci
+[ "${SKIP_INSTALL:-}" = 1 ] || npm ci
 
 if [ ! -f .env.local ]; then
   cat > .env.local <<ENV

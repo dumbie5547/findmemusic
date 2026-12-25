@@ -122,6 +122,50 @@ run("demo mode", () => {
     expect(row).toBeDefined();
   });
 
+  it("makes up a year of demo history and tells the story", async () => {
+    const { db, schema } = await import("@/lib/db");
+    const { addDemoHistory } = await import("@/lib/demo/history");
+    const { storyFor } = await import("@/lib/story");
+    const [group] = await db.select().from(schema.groups);
+    const now = new Date(Date.UTC(2026, 11, 20));
+    const made = await addDemoHistory(group.id, now);
+    expect(made).toBeGreaterThan(20);
+    expect(await addDemoHistory(group.id, now)).toBe(0); // only once
+    const story = await storyFor(group.id, 2026);
+    expect(story.totals.introductions).toBeGreaterThan(3);
+    expect(story.top?.lovedBy.length).toBeGreaterThan(0);
+    expect(story.stuck?.plays).toBeGreaterThan(0);
+    expect(new Set(story.people.map((p) => p.persona)).size).toBe(story.people.length);
+
+    const { makeYearPlaylist } = await import("@/lib/story");
+    const { fakePlaylistsOf } = await import("@/lib/demo/fakeSpotify");
+    const [sasha] = await db.select().from(schema.users).where((await import("drizzle-orm")).eq(schema.users.spotifyUserId, "demo-sasha"));
+    const n = await makeYearPlaylist(sasha.id, group.id, 2026);
+    expect(n).toBeGreaterThan(10);
+    expect(await makeYearPlaylist(sasha.id, group.id, 2026)).toBe(n); // same playlist again, not a second one
+    const ours = fakePlaylistsOf("demo-sasha").filter((pl) => pl.name === "Crate: Our 2026");
+    expect(ours).toHaveLength(1);
+    expect(ours[0].trackIds).toHaveLength(n);
+  });
+
+  it("tells you what happened since you were last here", async () => {
+    const { eq, and } = await import("drizzle-orm");
+    const { db, schema } = await import("@/lib/db");
+    const { catchUp } = await import("@/lib/activity");
+    const { setReaction } = await import("@/lib/feedback");
+    const [group] = await db.select().from(schema.groups);
+    const [sasha] = await db.select().from(schema.users).where(eq(schema.users.spotifyUserId, "demo-sasha"));
+    const [jo] = await db.select().from(schema.users).where(eq(schema.users.spotifyUserId, "demo-jo"));
+    const [mine] = await db.select().from(schema.recommendations).where(and(eq(schema.recommendations.groupId, group.id), eq(schema.recommendations.fromUserId, sasha.id))).limit(1);
+    await db.update(schema.groupMembers).set({ lastSeenAt: null }).where(eq(schema.groupMembers.userId, sasha.id));
+    expect(await catchUp(sasha.id, group.id)).toBeNull(); // first visit just records the time
+    await db.delete(schema.feedback).where(and(eq(schema.feedback.recommendationId, mine.id), eq(schema.feedback.userId, jo.id)));
+    await setReaction(jo.id, mine.id, "loved");
+    const news = await catchUp(sasha.id, group.id);
+    expect(news?.onYours.find((o) => o.dropId === mine.id)?.loved).toEqual(["Jo"]);
+    expect(await catchUp(sasha.id, group.id)).toBeNull(); // seen now
+  });
+
   it("gives someone joining late the last fortnight's drops, and rejects bad invites", async () => {
     const { eq } = await import("drizzle-orm");
     const { db, schema } = await import("@/lib/db");
@@ -137,7 +181,8 @@ run("demo mode", () => {
     expect(await joinOrCreate(late.id, group.inviteCode)).toBe("member");
     const got = await db.select().from(schema.recipients).where(eq(schema.recipients.userId, late.id));
     const drops = await db.select().from(schema.recommendations).where(eq(schema.recommendations.groupId, group.id));
-    expect(got).toHaveLength(Math.min(drops.length, 10));
+    const recent = drops.filter((d) => Date.now() - d.createdAt.getTime() < 14 * 86_400_000);
+    expect(got).toHaveLength(Math.min(recent.length, 10));
   });
 
   it("keeps voice notes as a reason, playable only inside the group", async () => {
