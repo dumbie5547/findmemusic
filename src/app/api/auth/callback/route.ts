@@ -3,7 +3,7 @@ import { db, schema } from "@/lib/db";
 import { groupFor, joinOrCreate } from "@/lib/groups";
 import { syncMember } from "@/lib/sync";
 import { exchangeCode } from "@/lib/spotify/auth";
-import { SpotifyClient } from "@/lib/spotify/client";
+import { SpotifyClient, SpotifyError } from "@/lib/spotify/client";
 import { saveTokens } from "@/lib/spotify/tokens";
 import { redirectTo } from "@/lib/redirect";
 import { getSession } from "@/lib/session";
@@ -18,8 +18,17 @@ export async function GET(req: NextRequest) {
     return redirectTo(`/?${new URLSearchParams({ error })}`);
   }
 
-  const tokens = await exchangeCode(code, session.pkceVerifier);
-  const me = await new SpotifyClient(tokens.access_token).me();
+  let tokens: Awaited<ReturnType<typeof exchangeCode>>;
+  let me: Awaited<ReturnType<SpotifyClient["me"]>>;
+  try {
+    tokens = await exchangeCode(code, session.pkceVerifier);
+    me = await new SpotifyClient(tokens.access_token).me();
+  } catch (e) {
+    console.error("Sign-in failed", e);
+    // A Spotify app on the Personal tier answers 403 for accounts not added in User Management.
+    const error = e instanceof SpotifyError && e.status === 403 ? "not_on_list" : "sign_in_failed";
+    return redirectTo(`/?${new URLSearchParams({ error })}`);
+  }
   const profile = { spotifyUserId: me.id, displayName: me.display_name ?? me.id, avatarUrl: me.images?.[0]?.url };
   const [user] = await db
     .insert(schema.users)

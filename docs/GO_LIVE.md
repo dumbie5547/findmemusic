@@ -86,5 +86,8 @@ creates the group. Share the invite link on the Crate page with the others.
   the Spotify dashboard differ, often by a trailing slash or `http` instead of `https`.
 - **A friend gets an error after approving Spotify**: they aren't in User Management, or the
   email differs from their Spotify account's.
+- **Free plan limits**: one function region (London is fine), and up to 5,000 scheduled runs a
+  month. The sync every 30 minutes uses about 1,500. Runs can arrive up to 15 minutes late on
+  the free plan, which doesn't matter here.
 - **The sync never runs**: Vercel, project, Settings, Cron Jobs (Schedules) shows the runs.
   It needs `CRON_SECRET` set before the deploy.

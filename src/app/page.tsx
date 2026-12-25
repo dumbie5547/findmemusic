@@ -11,6 +11,8 @@ import { demoMode } from "@/lib/spotify/transport";
 import { DemoPanel } from "./DemoPanel";
 import { AppHeader } from "./AppHeader";
 import { CopyLink } from "./CopyLink";
+import { ShareDrop } from "./ShareDrop";
+import { dropShareText } from "@/lib/domain/share";
 import { DropForm } from "./DropForm";
 
 export const dynamic = "force-dynamic";
@@ -28,13 +30,26 @@ export default async function Home({
       <main>
         <h1>findmemusic</h1>
         <p>Share music with your mates, with a reason. Whatever they drop lands in your Spotify, and you listen when you like.</p>
+        <ul className="landing">
+          <li><strong>Drop an album or a few songs</strong> with a line on why, a category, or a voice note.</li>
+          <li><strong>It lands in your Spotify</strong> as &quot;Crate: To listen&quot;. Play it there and the app notices.</li>
+          <li><strong>No streaks, no quota.</strong> One drop a month still counts. Unplayed ones move quietly to Later.</li>
+        </ul>
         <p>
           <a className="button" href="/api/auth/login">
             {demoMode() ? "Try the demo" : "Sign in with Spotify"}
           </a>
         </p>
         {demoMode() && <p className="muted">Demo mode: Spotify is simulated, and you pick one of four demo friends.</p>}
-        {error && <p className="error">Sign-in didn&apos;t work ({error}). Try again.</p>}
+        {error && (
+          <p className="error">
+            {error === "not_on_list"
+              ? "Spotify said no: your account isn't on the app's list yet. Ask whoever runs the group to add the email of your Spotify account, then try again."
+              : error === "access_denied"
+                ? "You didn't allow access in Spotify. The app needs it to make your playlists. Try again when you're ready."
+                : `Sign-in didn't work (${error}). Try again.`}
+          </p>
+        )}
       </main>
     );
   }
@@ -134,6 +149,12 @@ export default async function Home({
                 {d.waiting.length > 0 && <> · Waiting: {d.waiting.join(", ")}</>}
               </div>
               <div className="row muted">
+                {d.fromId === userId && (
+                  <ShareDrop
+                    text={dropShareText({ title: title ?? "", artist: first?.artistNames[0], reason: d.reasonText, categories: d.categories })}
+                    path={`/drop/${d.id}`}
+                  />
+                )}
                 {reactionCounts(d.reactions).map((c) => (
                   <span key={c.reaction}>
                     {REACTION_EMOJI[c.reaction]} {c.count}
